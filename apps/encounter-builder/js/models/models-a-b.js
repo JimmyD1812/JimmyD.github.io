@@ -402,7 +402,7 @@
   M["Balor"] = (K) => K.buildHumanoid({
     name: "Balor", size: "Huge", skinColor: 0x8c1814, skinEmissive: 0x550c04,
     armorColor: 0x261a1a, armorMetal: 0.72, clothColor: 0x1a0c0c, accentColor: 0xff6818, eyeColor: 0xffdd33,
-    horns: true, hornScale: 1.85, hornColor: 0x181010, headFlame: 0xff5510, tusks: true,
+    horns: true, hornScale: 1.35, hornColor: 0x181010, headFlame: 0xff5510, tusks: true,
     pauldrons: true, spikedPauldrons: true, bareArms: true, armEnd: "claw", footEnd: "hoof", digitigrade: true,
     wings: "energy", wingSpan: 2.95, wingColor: 0xff5510, wingBoneColor: 0x2a1414, wingGlow: 0xff4400,
     rightWeapon: "greatsword", weaponColor: 0x77ccff, weaponGlow: 0x44aaff, weaponScale: 1.2,

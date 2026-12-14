@@ -267,16 +267,21 @@
     headScale: 1.32, width: 0.88, heightMul: 0.78
   });
 
-  // 294: Rakshasa — ICONIC aristocratic tiger-headed fiend in opulent crimson-gold velvet smoking robe with BACKWARDS clawed hands!
+  // 294: Rakshasa — ICONIC aristocratic tiger-headed fiend in opulent crimson-gold velvet smoking robe with curved tiger markings & fierce claws!
   M["Rakshasa"] = (K) => K.buildHumanoid({
-    name: "Rakshasa", size: "Medium", headType: "beast", hornStyle: "ears", snoutLen: 0.65,
+    name: "Rakshasa", size: "Medium", headType: "beast", hornStyle: "ears", snoutLen: 0.56,
     skinColor: 0xd87a28, armorColor: 0x7c1824, clothColor: 0x4e101c, accentColor: 0xf0c242, eyeColor: 0x55ff44,
     lowerBody: "robe", cape: true, collar: true, armEnd: "claw", tail: true, width: 1.02, heightMul: 1.08,
     extraFn: (rig) => {
-      // Iconic black tiger stripes on head/jaw
-      const st = K.mat(0x1a1410, { rough: 0.7 });
-      K.add(rig.head, K.G.box(0.45, 0.06, 0.12), st, [0, 0.24, 0.22]);
-      K.add(rig.head, K.G.box(0.42, 0.06, 0.12), st, [0, 0.32, 0.02]);
+      // Sculpted curved black tiger stripes hugging the feline brow & pale cheek-ruffs (NOT flat boxes!)
+      const st = K.mat(0x18120e, { rough: 0.72, tex: 'fur' });
+      const ruff = K.mat(0xf2e4cc, { rough: 0.80, tex: 'fur' });
+      K.add(rig.head, K.taperTube([[-0.18, 0.24, 0.16], [0, 0.28, 0.20], [0.18, 0.24, 0.16]], 0.024, 0.024, 4, 5), st);
+      K.add(rig.head, K.taperTube([[-0.16, 0.30, 0.02], [0, 0.34, 0.05], [0.16, 0.30, 0.02]], 0.024, 0.024, 4, 5), st);
+      for (const sx of [-1, 1]) {
+        K.add(rig.head, K.G.featherBlade(), ruff, [sx * 0.26, 0.02, 0.08], [0.15, sx * 0.45, -sx * 1.48], [0.28, 0.32, 0.24]);
+        K.add(rig.head, K.taperTube([[sx * 0.22, 0.10, 0.18], [sx * 0.26, 0.06, 0.04], [sx * 0.22, 0.04, -0.08]], 0.022, 0.016, 4, 5), st);
+      }
     }
   });
 

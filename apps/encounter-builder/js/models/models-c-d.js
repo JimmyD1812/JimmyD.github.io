@@ -365,12 +365,13 @@
     bareArms: true, bellyBulge: true, rightWeapon: "greatclub", weaponColor: 0x7c7872, width: 1.36, heightMul: 1.18
   });
 
-  // 097: Dao — jewel-encrusted earthen genie rising from a rocky whirlwind with golden maul & ornate turban
+  // 097: Dao — jewel-encrusted earthen genie rising from an animated swirling dust-and-shale vortex with golden maul & ornate turban (no football-pad shoulders!)
   M["Dao"] = (K) => K.buildHumanoid({
-    name: "Dao", size: "Large", helm: "turban", helmColor: 0x8c6828, skinColor: 0x7e6c54, skinMetal: 0.25,
+    name: "Dao", size: "Large", faceStyle: "giant", helm: "turban", helmColor: 0x8c6828, skinColor: 0x7e6c54, skinMetal: 0.25,
     armorColor: 0x58442c, armorMetal: 0.55, clothColor: 0x6e4e20, accentColor: 0x48e088, eyeColor: 0xffe066,
-    lowerBody: "ghostTail", flyHeight: 0.35, beardColor: 0x3a2c1e, bareArms: true, pauldrons: true,
-    rightWeapon: "maul", weaponColor: 0xd8a840, width: 1.30, heightMul: 1.14
+    lowerBody: "genieVortex", vortexColor: 0x645440, vortexGlow: 0x48c878, flyHeight: 0.44,
+    beardColor: 0x3a2c1e, bareChest: true, bareArms: true,
+    rightWeapon: "maul", weaponColor: 0xd8a840, width: 1.24, heightMul: 1.14
   });
 
   // 098: Darkmantle — hovering squid-like stalactite mimic with ribbed umbrella tentacles & spiked crown
@@ -485,13 +486,14 @@
     hornStyle: "ears", snoutLen: 0.65, tailSegs: 6, shoulderTentacles: true, tentacleTip: "pad"
   });
 
-  // 106: Djinni — muscular cerulean air-genie rising from a swirling cloud tail with twin lightning scimitars
+  // 106: Djinni — muscular cerulean air-genie rising from an animated swirling cloud-whirlwind vortex with twin lightning scimitars
   M["Djinni"] = (K) => K.buildHumanoid({
-    name: "Djinni", size: "Large", skinColor: 0x4e86b8, armorColor: 0xd8e8f8, clothColor: 0x245688,
+    name: "Djinni", size: "Large", faceStyle: "giant", skinColor: 0x4e86b8, armorColor: 0xd8e8f8, clothColor: 0x245688,
     accentColor: 0xebc248, eyeColor: 0x88eeff, helm: "turban", helmColor: 0xe8f2fc, beardColor: 0x1c324a,
-    lowerBody: "ghostTail", flyHeight: 0.48, bareArms: true,
+    lowerBody: "genieVortex", vortexColor: 0x5898d4, vortexGlow: 0xc8eeff, flyHeight: 0.50,
+    bareChest: true, bareArms: true,
     rightWeapon: "scimitar", weaponColor: 0x88ddff, weaponGlow: 0x44aaff, leftWeapon: "scimitar", leftWeaponColor: 0x88ddff,
-    width: 1.22, heightMul: 1.16
+    width: 1.20, heightMul: 1.16
   });
 
   // 107: Doppelganger — eerie smooth pale-gray featureless humanoid mid-shift with elongated limbs

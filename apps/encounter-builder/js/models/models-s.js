@@ -531,12 +531,13 @@
     return K.finalize(rig, "Medium");
   };
 
-  // 353: Stone Giant — REBUILT chiseled granite-skinned mountain ascetic giant with rugged stone texture, weathered leather cross-harness & kilt, carved stone shoulder-plates & runic stone greatclub!
+  // 353: Stone Giant — REBUILT chiseled granite-skinned mountain ascetic giant with rugged stone texture, weathered leather cross-harness & kilt, granite pauldron & runic greatclub rested back over shoulder!
   M["Stone Giant"] = (K) => K.buildHumanoid({
-    name: "Stone Giant", size: "Huge", skinColor: 0x7e8388, skinRough: 0.94, skinTex: "stone",
+    name: "Stone Giant", size: "Huge", faceStyle: "giant", skinColor: 0x7e8388, skinRough: 0.94, skinTex: "stone",
     armorColor: 0x5c4632, armorMetal: 0.08, armorRough: 0.88, armorTex: "hide",
     clothColor: 0x443426, accentColor: 0xb6a27c, eyeColor: 0xd8c690, predatorEyes: true,
-    bareArms: true, rightWeapon: "greatclub", weaponColor: 0x6e737a, weaponScale: 1.22,
+    bareArms: true, rightArmPose: [-1.35], weaponPose: "shoulder",
+    rightWeapon: "greatclub", weaponColor: 0x6e737a, weaponScale: 1.18,
     width: 1.18, heightMul: 1.32,
     extraFn: (rig, torso, ctx) => {
       const granite = K.mat(0x6c7178, { rough: 0.94, tex: 'stone', flat: true });

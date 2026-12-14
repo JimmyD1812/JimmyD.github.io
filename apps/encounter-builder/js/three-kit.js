@@ -366,6 +366,143 @@
           bump: makeCanvasTex(S, c => drawMem(c, true), 1.4, 1.4),
           bumpScale: 0.022
         };
+      } else if (key === 'skinUndead') {
+        // Desiccated gaunt corpse parchment with sunken wrinkles & mottled decay (Wight, Zombie, Ghoul, Revenant)
+        const drawUndead = (ctx, isBump) => {
+          ctx.fillStyle = isBump ? '#7c7c7c' : '#d2d0c8';
+          ctx.fillRect(0, 0, S, S);
+          for (let i = 0; i < 240; i++) {
+            const x = rng() * S, y = rng() * S, r = 2 + rng() * 10;
+            const hi = rng() > 0.52;
+            ctx.fillStyle = isBump
+              ? (hi ? 'rgba(185,185,185,0.22)' : 'rgba(55,55,55,0.26)')
+              : (hi ? 'rgba(230,228,218,0.20)' : 'rgba(84,88,78,0.24)');
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = isBump ? 'rgba(34,34,34,0.48)' : 'rgba(66,64,58,0.34)';
+          for (let c = 0; c < 26; c++) {
+            let x = rng() * S, y = rng() * S;
+            ctx.lineWidth = 0.9 + rng() * 1.1;
+            ctx.beginPath(); ctx.moveTo(x, y);
+            for (let s = 0; s < 4; s++) { x += (rng() - 0.5) * 28; y += (rng() - 0.35) * 26; ctx.lineTo(x, y); }
+            ctx.stroke();
+          }
+        };
+        pair = {
+          map: makeCanvasTex(S, c => drawUndead(c, false), 1.6, 1.6),
+          bump: makeCanvasTex(S, c => drawUndead(c, true), 1.6, 1.6),
+          bumpScale: 0.022
+        };
+      } else if (key === 'skinWrapped') {
+        // Overlapping weathered linen burial bandages & frayed seams (Mummy, Mummy Lord)
+        const drawWrap = (ctx, isBump) => {
+          ctx.fillStyle = isBump ? '#787878' : '#dcd2bc';
+          ctx.fillRect(0, 0, S, S);
+          const strips = 8;
+          const sh = S / strips;
+          for (let r = 0; r < strips; r++) {
+            const y = r * sh;
+            const v = Math.floor((rng() - 0.5) * 26);
+            ctx.fillStyle = isBump ? `rgb(${150 + v},${150 + v},${150 + v})` : `rgb(${216 + v},${206 + v},${184 + v})`;
+            ctx.fillRect(0, y + 2, S, sh - 4);
+            ctx.fillStyle = isBump ? '#282828' : 'rgba(72,58,40,0.48)';
+            ctx.fillRect(0, y, S, 2.5);
+            for (let t = 0; t < S; t += 5) {
+              ctx.fillStyle = isBump ? 'rgba(110,110,110,0.22)' : 'rgba(115,98,74,0.16)';
+              ctx.fillRect(t, y + 2, 1.5, sh - 4);
+            }
+          }
+          // Diagonal overlapping wrap seam
+          ctx.strokeStyle = isBump ? 'rgba(30,30,30,0.65)' : 'rgba(78,62,42,0.42)';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(0, S * 0.25); ctx.lineTo(S, S * 0.65); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, S * 0.72); ctx.lineTo(S, S * 0.18); ctx.stroke();
+        };
+        pair = {
+          map: makeCanvasTex(S, c => drawWrap(c, false), 1.8, 1.8),
+          bump: makeCanvasTex(S, c => drawWrap(c, true), 1.8, 1.8),
+          bumpScale: 0.028
+        };
+      } else if (key === 'skinWarty') {
+        // Rugged blotchy warty hide with scars & pores (Ogre, Troll, Goblin, Bugbear, Hill Giant)
+        const drawWarty = (ctx, isBump) => {
+          ctx.fillStyle = isBump ? '#7e7e7e' : '#d6cfc4';
+          ctx.fillRect(0, 0, S, S);
+          for (let i = 0; i < 220; i++) {
+            const x = rng() * S, y = rng() * S, r = 2.5 + rng() * 9;
+            const hi = rng() > 0.42;
+            ctx.fillStyle = isBump
+              ? (hi ? 'rgba(205,205,205,0.28)' : 'rgba(54,54,54,0.24)')
+              : (hi ? 'rgba(238,232,220,0.22)' : 'rgba(104,90,74,0.22)');
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          // Subtle raised warts & battle scar creases
+          for (let w = 0; w < 24; w++) {
+            const x = rng() * S, y = rng() * S, r = 2 + rng() * 3.5;
+            ctx.fillStyle = isBump ? 'rgba(235,235,235,0.52)' : 'rgba(110,94,76,0.34)';
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = isBump ? 'rgba(42,42,42,0.45)' : 'rgba(96,74,64,0.28)';
+          for (let s = 0; s < 10; s++) {
+            const x = rng() * S, y = rng() * S, a = rng() * Math.PI;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); ctx.stroke();
+          }
+        };
+        pair = {
+          map: makeCanvasTex(S, c => drawWarty(c, false), 1.6, 1.6),
+          bump: makeCanvasTex(S, c => drawWarty(c, true), 1.6, 1.6),
+          bumpScale: 0.022
+        };
+      } else if (key === 'skinGiant') {
+        // Weathered rugged skin with subtle brow/cheek creases & pores (Giants, Dwarves, Genies)
+        const drawGiant = (ctx, isBump) => {
+          ctx.fillStyle = isBump ? '#808080' : '#dad4cc';
+          ctx.fillRect(0, 0, S, S);
+          for (let i = 0; i < 200; i++) {
+            const x = rng() * S, y = rng() * S, r = 3 + rng() * 11;
+            const hi = rng() > 0.5;
+            ctx.fillStyle = isBump
+              ? (hi ? 'rgba(182,182,182,0.18)' : 'rgba(68,68,68,0.18)')
+              : (hi ? 'rgba(246,242,236,0.16)' : 'rgba(118,104,94,0.16)');
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = isBump ? 'rgba(46,46,46,0.38)' : 'rgba(98,84,74,0.24)';
+          for (let c = 0; c < 18; c++) {
+            const x = rng() * S, y = rng() * S;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 22 + rng() * 18, y + (rng() - 0.5) * 8); ctx.stroke();
+          }
+        };
+        pair = {
+          map: makeCanvasTex(S, c => drawGiant(c, false), 1.6, 1.6),
+          bump: makeCanvasTex(S, c => drawGiant(c, true), 1.6, 1.6),
+          bumpScale: 0.018
+        };
+      } else if (key === 'skinFiend') {
+        // Taut infernal/abyssal hide with sharp directional veins & subtle scar ridges (Marilith, Succubus, Balor, Devils)
+        const drawFiend = (ctx, isBump) => {
+          ctx.fillStyle = isBump ? '#808080' : '#dad2d0';
+          ctx.fillRect(0, 0, S, S);
+          for (let i = 0; i < 180; i++) {
+            const x = rng() * S, y = rng() * S, r = 2 + rng() * 8;
+            ctx.fillStyle = isBump ? 'rgba(165,165,165,0.16)' : 'rgba(102,72,76,0.14)';
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          for (let v = 0; v < 14; v++) {
+            let x = rng() * S, y = rng() * S;
+            ctx.strokeStyle = isBump ? 'rgba(206,206,206,0.36)' : 'rgba(96,52,58,0.24)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(x, y);
+            for (let s = 0; s < 4; s++) { x += (rng() - 0.5) * 30; y += (rng() - 0.4) * 28; ctx.lineTo(x, y); }
+            ctx.stroke();
+          }
+        };
+        pair = {
+          map: makeCanvasTex(S, c => drawFiend(c, false), 1.6, 1.6),
+          bump: makeCanvasTex(S, c => drawFiend(c, true), 1.6, 1.6),
+          bumpScale: 0.017
+        };
       } else {
         // 'hide' — veined organic monster flesh (Beholder, Aberrations, Trolls, Fiends)
         const drawHide = (ctx, isBump) => {
@@ -1034,31 +1171,37 @@
       }
 
       if (isPredator) {
-        // Predatory recessed eye: dark orbital sclera + large menacing iris filling ~88% + slit pupil + angry upper eyelid hood!
+        // Predatory recessed eye: dark orbital sclera + large menacing iris filling ~86% + slit pupil + angry upper eyelid hood!
+        const smallEye = radius < 0.065;
+        const eSeg = (lean || smallEye) ? 6 : 8;
+        const eRing = (lean || smallEye) ? 4 : 6;
         const baseSclera = opts.scleraMat || sharedDarkScleraMat;
-        add(g, G.sphere(radius * 0.96, lean ? 6 : 8, lean ? 5 : 6), baseSclera, [0, 0, -radius * 0.22], null, [1.04, 0.88, 0.76]);
-        add(g, G.sphere(radius * 0.86, lean ? 6 : 8, lean ? 5 : 6), irisMat, [0, -radius * 0.02, radius * 0.02], null, [1.02, 0.86, 0.68]);
+        add(g, G.sphere(radius * 0.96, eSeg, eRing), baseSclera, [0, 0, -radius * 0.22], null, [1.04, 0.88, 0.76]);
+        add(g, G.sphere(radius * 0.86, eSeg, eRing), irisMat, [0, -radius * 0.02, radius * 0.02], null, [1.02, 0.86, 0.68]);
         if (!opts.noPupil) {
-          add(g, G.sphere(radius * 0.44, 5, 4), sharedPupilMat, [0, -radius * 0.02, radius * 0.44], null,
+          add(g, G.sphere(radius * 0.44, 4, 4), sharedPupilMat, [0, -radius * 0.02, radius * 0.44], null,
             opts.slit ? [0.26, 1.08, 0.34] : [0.76, 0.76, 0.36]);
         }
-        if (!lean) {
+        if (!lean && !smallEye) {
           add(g, G.sphere(radius * 0.13, 4, 4), sharedCatchMat, [radius * 0.24, radius * 0.14, radius * 0.56]);
         }
         // Sculpted upper predatory eyelid / brow hood tilted downward toward the nose bridge for menace!
         if (!opts.noHood && !lean) {
-          add(g, G.sphere(radius * 1.12, 6, 4), opts.hoodMat || opts.socketMat || sharedSocketMat,
+          add(g, G.sphere(radius * 1.12, 5, 4), opts.hoodMat || opts.socketMat || sharedSocketMat,
             [0, radius * 0.48, radius * 0.06], [0.22, 0, side * 0.28], [1.18, 0.54, 0.92]);
         }
       } else {
         // Seated humanoid/celestial eye: warm muted sclera recessed in socket + full iris + subtle upper lid (never googly!)
+        const smallEye = radius < 0.065;
+        const eSeg = (lean || smallEye) ? 6 : 8;
+        const eRing = (lean || smallEye) ? 4 : 6;
         const baseSclera = opts.scleraMat || sharedScleraMat;
-        add(g, G.sphere(radius * 0.94, lean ? 6 : 8, lean ? 5 : 6), baseSclera, [0, 0, -radius * 0.20], null, [1.04, 0.90, 0.78]);
-        add(g, G.sphere(radius * 0.78, lean ? 6 : 8, lean ? 4 : 6), irisMat, [0, 0, radius * 0.14], null, [1.0, 0.94, 0.72]);
+        add(g, G.sphere(radius * 0.94, eSeg, eRing), baseSclera, [0, 0, -radius * 0.20], null, [1.04, 0.90, 0.78]);
+        add(g, G.sphere(radius * 0.78, eSeg, eRing), irisMat, [0, 0, radius * 0.14], null, [1.0, 0.94, 0.72]);
         if (!opts.noPupil) {
-          add(g, G.sphere(radius * 0.38, 5, 4), sharedPupilMat, [0, 0, radius * 0.54], null, [0.80, 0.80, 0.38]);
+          add(g, G.sphere(radius * 0.38, 4, 4), sharedPupilMat, [0, 0, radius * 0.54], null, [0.80, 0.80, 0.38]);
         }
-        if (!lean) {
+        if (!lean && !smallEye) {
           add(g, G.sphere(radius * 0.13, 4, 4), sharedCatchMat, [radius * 0.20, radius * 0.20, radius * 0.64]);
         }
         if (!opts.noHood && !lean) {
@@ -1430,12 +1573,45 @@
         });
 
       } else {
-        for (let i = 0; i < 7; i++) {
-          const u = i / 6;
-          add(pose, G.featherBlade(), i % 2 === 0 ? memMat : boneMat,
-            [s * span * (0.14 + u * 0.62), span * (0.14 + Math.sin(u * Math.PI * 0.8) * 0.24), -0.06 - u * 0.10],
-            [0.12, -s * 0.18, Math.PI + s * (0.28 + u * 0.98)],
-            [span * 0.92, chord * (0.72 + Math.sin(u * Math.PI) * 0.55), span * 0.78]);
+        // 'energy' / blazing demonic flame-wings (Balor, Vampire Umbral Lord, Shadow Dragon, Ice Mephit):
+        // Full articulated skeletal wing arm + thumb claw + 4 finger spars with ATTACHED glowing membranes & root-embedded flame plumes (ZERO detached floating feathers!)
+        const elbow = [s * span * 0.25, span * 0.24, -0.06];
+        const wrist = [s * span * 0.50, span * 0.44, -0.04];
+        const armGeo = cachedGeo(`ew5_arm_${span.toFixed(2)}_${s}`, () =>
+          buildTaperTube([[0, 0, 0], elbow, wrist], 0.072 * span, 0.044 * span, 6, 7));
+        add(pose, armGeo, boneMat);
+        add(pose, G.curvedClaw(), boneMat, wrist, [-0.45, 0, -s * 0.35], [0.22 * span, 0.22 * span, 0.22 * span]);
+
+        const tips = [
+          [s * span * 1.02, span * 0.30, -0.20],
+          [s * span * 0.90, -span * 0.14, -0.30],
+          [s * span * 0.62, -span * 0.34, -0.24],
+          [s * span * 0.26, -span * 0.40, -0.14]
+        ];
+        tips.forEach((tip, i) => {
+          const mid = [
+            (wrist[0] + tip[0]) * 0.5 + s * 0.04 * span,
+            (wrist[1] + tip[1]) * 0.5 + 0.07 * span,
+            (wrist[2] + tip[2]) * 0.5 - 0.04 * span
+          ];
+          const sparGeo = cachedGeo(`ew5_sp_${span.toFixed(2)}_${s}_${i}`, () =>
+            buildTaperTube([wrist, mid, tip], 0.030 * span, 0.010 * span, 5, 6));
+          add(pose, sparGeo, boneMat);
+          if (i > 0) {
+            const webGeo = cachedGeo(`ew5_web_${span.toFixed(2)}_${s}_${i}`, () =>
+              paintVerts(buildWebMembrane(wrist, tips[i - 1], tip, 0.34), { top: 0xffffff, bot: 0xffc898, inPlace: true }));
+            add(pose, webGeo, memMat);
+          }
+        });
+        const innerWeb = cachedGeo(`ew5_in_${span.toFixed(2)}_${s}`, () =>
+          paintVerts(buildWebMembrane(wrist, tips[3], [s * 0.04, -span * 0.34, -0.05], 0.32), { top: 0xffffff, bot: 0xffc898, inPlace: true }));
+        add(pose, innerWeb, memMat);
+        // Flame/energy crown plumes rooted DIRECTLY ON the bone arm curve (shoulder -> elbow -> wrist!)
+        const armCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...elbow), new THREE.Vector3(...wrist)]);
+        for (let f = 0; f < 4; f++) {
+          const u = 0.22 + (f / 3) * 0.74;
+          const P = armCurve.getPointAt(u);
+          add(pose, G.featherBlade(), memMat, [P.x, P.y - 0.02 * span, P.z], [0.10, -s * 0.16, -s * (0.28 + u * 0.45)], [span * 0.44, chord * (0.42 + u * 0.22), span * 0.38]);
         }
       }
       return pivot;
@@ -1673,62 +1849,247 @@
       return { head, jaw };
     }
 
+    /* ========================================================================
+       PASS 5 SCULPTED PLANAR HUMANOID CRANIUM, JAW, NOSE, HAIR & BEARD HELPERS
+       Replaces round cartoon balls across ALL ~220+ humanoid models with
+       real brow structure, recessed eye sockets, cheekbones, hollow temples,
+       chiseled jawlines, sculpted noses, stern mouths, and directional hair!
+       ======================================================================== */
+    function inferFaceProfile(cfg) {
+      if (cfg.faceStyle) return cfg.faceStyle;
+      const n = (cfg.name || '').toLowerCase();
+      if (/mummy/.test(n)) return 'mummy';
+      if (/vampire/.test(n)) return 'vampire';
+      if (/wight|zombie|ghoul|ghast|revenant|banshee|wraith|bodak|allip/.test(n)) return 'undead';
+      if (/pixie|sprite/.test(n)) return 'fey_soft';
+      if (/drider|drow|eladrin|dryad|elf|medusa/.test(n)) return 'elf';
+      if (/goblin|hobgoblin|nilbog/.test(n)) return 'goblin';
+      if (/ogre|hill giant|troll|ettin|cyclops|bugbear|oni|grimlock|ogrillon/.test(n)) return 'brute';
+      if (/giant|empyrean/.test(n)) return 'giant';
+      if (/azer|duergar|dwarf/.test(n)) return 'dwarf';
+      if (/marilith|succubus|incubus|balor|cambion|erinyes|devil|demon|hag|quasit|manes|fiend|rakshasa|yugoloth|glabrezu|vrock|hezrou|nalfeshnee/.test(n) || cfg.horns) return 'fiend';
+      if (cfg.tusks) return 'brute';
+      if (cfg.ears === 'pointed') return 'elf';
+      return 'human';
+    }
+
+    // Vertex-sculpted planar anatomical cranium with baked orbital/temple/cheek AO (lean 12x9 cached mesh per species!)
+    function buildHumanoidSkullGeo(style) {
+      const geo = new THREE.SphereGeometry(0.27, 12, 9);
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const isBrute = style === 'brute';
+      const isElf = style === 'elf' || style === 'vampire' || style === 'fey_soft';
+      const isUndead = style === 'undead' || style === 'mummy';
+      const isFiend = style === 'fiend';
+      const isGoblin = style === 'goblin';
+      const isDwarf = style === 'dwarf';
+      const isGiant = style === 'giant';
+
+      const wMul = isBrute ? 1.04 : (isDwarf ? 1.02 : (isElf ? 0.80 : (isUndead ? 0.82 : (isFiend ? 0.85 : (isGoblin ? 0.90 : 0.87)))));
+      const hMul = isBrute ? 1.06 : (isDwarf ? 1.04 : (isGiant ? 1.18 : (isElf ? 1.18 : (isUndead ? 1.16 : (isGoblin ? 1.08 : 1.14)))));
+      const dMul = isBrute ? 1.06 : (isGoblin ? 1.05 : 1.00);
+      const browBoost = isBrute ? 0.056 : (isGoblin ? 0.048 : (isDwarf ? 0.044 : (isFiend ? 0.040 : (isGiant ? 0.038 : (isUndead ? 0.036 : 0.028)))));
+      const cheekHollow = isUndead ? 0.054 : (isElf ? 0.034 : (isFiend ? 0.038 : (isGiant ? 0.030 : (isBrute ? 0.018 : 0.024))));
+      const cheekBoost = isElf ? 0.036 : (isUndead ? 0.038 : (isFiend ? 0.034 : (isGoblin ? 0.042 : (isBrute ? 0.038 : 0.026))));
+
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i) * wMul;
+        let y = pos.getY(i) * hMul;
+        let z = pos.getZ(i) * dMul;
+        let ao = 1.0;
+
+        // Taper lower half toward jaw so skull NEVER looks like a round cartoon ball!
+        if (y < 0.02) {
+          const lowT = Math.min(1, (-y + 0.02) / 0.28);
+          x *= 1.0 - lowT * (isBrute ? 0.14 : (isDwarf ? 0.12 : 0.26));
+          if (z > 0) z *= 1.0 - lowT * 0.06;
+        }
+        // Planar sides & slightly flattened angular forehead
+        if (Math.abs(x) > 0.15) x = Math.sign(x) * (0.15 + (Math.abs(x) - 0.15) * 0.78);
+        if (z > 0.14 && y > 0.10) z -= (y - 0.10) * (isBrute ? 0.28 : 0.14);
+
+        // Hollowed temples on upper-outer sides (|x| ~ 0.18, y ~ 0.08..0.18, z ~ 0.06)
+        const dTemp = Math.hypot((Math.abs(x) - 0.18) / 0.08, (y - 0.11) / 0.09, (z - 0.07) / 0.10);
+        if (dTemp < 1.0) {
+          const t = (1 - dTemp) * (1 - dTemp);
+          x -= Math.sign(x) * t * 0.026;
+          ao -= t * 0.16;
+        }
+
+        // Deep concave recessed EYE ORBITS sculpted directly into the front cranium!
+        if (z > 0.08) {
+          const dEye = Math.hypot((Math.abs(x) - 0.092) / 0.068, (y - 0.032) / 0.056);
+          if (dEye < 1.0) {
+            const t = (1 - dEye) * (1 - dEye);
+            z -= t * (isUndead ? 0.078 : 0.058);
+            ao -= t * (isUndead ? 0.56 : 0.44);
+          }
+        }
+
+        // Pronounced angled SUPRAORBITAL BROW RIDGE overhanging the sockets!
+        if (z > 0.10) {
+          const browY = 0.088 + Math.abs(x) * (isFiend || isGoblin ? 0.16 : 0.08);
+          const dBrow = Math.hypot((Math.abs(x) - 0.09) / 0.11, (y - browY) / 0.044);
+          if (dBrow < 1.0) {
+            const t = 1 - dBrow;
+            z += t * browBoost;
+            y += t * 0.010;
+          }
+          // Subtle under-brow shadow crease
+          if (y < browY && y > browY - 0.045 && Math.abs(x) < 0.17) ao -= 0.14;
+        }
+
+        // Defined ZYGOMATIC CHEEKBONES + sunken sub-malar cheek hollows!
+        if (z > 0.04) {
+          const dCheek = Math.hypot((Math.abs(x) - 0.132) / 0.065, (y + 0.022) / 0.048);
+          if (dCheek < 1.0) {
+            const t = 1 - dCheek;
+            x += Math.sign(x) * t * cheekBoost;
+            z += t * (cheekBoost * 0.65);
+          }
+          const dHol = Math.hypot((Math.abs(x) - 0.118) / 0.062, (y + 0.095) / 0.062);
+          if (dHol < 1.0) {
+            const t = (1 - dHol) * (1 - dHol);
+            x -= Math.sign(x) * t * cheekHollow;
+            z -= t * (cheekHollow * 0.55);
+            ao -= t * (isUndead ? 0.34 : 0.22);
+          }
+        }
+
+        // Sculpted maxilla / upper lip shelf
+        if (z > 0.12 && y < -0.05 && y > -0.15 && Math.abs(x) < 0.085) {
+          z += 0.018;
+        }
+
+        pos.setXYZ(i, x, y + 0.135, z);
+        const shade = Math.max(0.36, Math.min(1.04, ao + (y > 0.12 ? 0.04 : (y < -0.12 ? -0.10 : 0))));
+        colors[i * 3] = shade; colors[i * 3 + 1] = shade * 0.98; colors[i * 3 + 2] = shade * 0.96;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      normalizeIsometricUVs(geo, 1.4);
+      return geo;
+    }
+
+    // Vertex-sculpted sleek angular lower jaw with chiseled tapered chin (recessed cleanly under lips — NO bulbous chin ball!)
+    function buildHumanoidJawGeo(style) {
+      const geo = new THREE.SphereGeometry(0.142, 8, 6);
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const isBrute = style === 'brute';
+      const isElf = style === 'elf' || style === 'vampire' || style === 'fey_soft';
+      const isUndead = style === 'undead' || style === 'mummy';
+      const isDwarf = style === 'dwarf' || style === 'giant';
+      const isFiend = style === 'fiend' || style === 'goblin';
+
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i) * (isBrute ? 1.12 : (isDwarf ? 0.98 : (isElf ? 0.74 : (isUndead ? 0.76 : 0.86))));
+        let y = pos.getY(i) * (isBrute ? 0.86 : (isElf ? 0.72 : 0.78));
+        let z = pos.getZ(i) * (isBrute ? 1.12 : (isFiend ? 0.96 : 0.92));
+
+        // Taper smoothly toward a chiseled chin flush with the mouth plane (NEVER poking out as a separate round ball!)
+        if (z > 0) {
+          const ft = Math.min(1, z / 0.14);
+          x *= 1.0 - ft * (isBrute ? 0.16 : (isDwarf ? 0.24 : (isElf || isFiend ? 0.48 : 0.36)));
+          if (y < -0.02) z += ft * (isBrute ? 0.024 : 0.010);
+        }
+        // Crisp planar underside & jaw side angles
+        if (y < -0.075) y = -0.075 + (y + 0.075) * 0.38;
+        if (Math.abs(x) > 0.095 && z < 0.04) x = Math.sign(x) * (0.095 + (Math.abs(x) - 0.095) * 0.56);
+
+        pos.setXYZ(i, x, y - 0.036, z + (isBrute ? 0.072 : 0.046));
+        const shade = Math.max(0.58, Math.min(1.0, 0.88 + y * 0.9 - (z < 0 ? 0.12 : 0)));
+        colors[i * 3] = shade; colors[i * 3 + 1] = shade * 0.98; colors[i * 3 + 2] = shade * 0.96;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      normalizeIsometricUVs(geo, 1.4);
+      return geo;
+    }
+
+    // Sculpted 3D nose bridge + tip + nostril wings (lean 4x4 tube, NOT a bump or cone!)
+    function buildNoseGeo(style) {
+      const isBroad = style === 'brute' || style === 'dwarf';
+      const isHooked = style === 'goblin';
+      const isSunken = style === 'undead' || style === 'mummy';
+      const wTop = isBroad ? 0.028 : 0.018;
+      const wTip = isBroad ? 0.048 : (isSunken ? 0.022 : 0.028);
+      const len = isHooked ? 0.15 : (isSunken ? 0.085 : 0.118);
+      const jut = isHooked ? 0.082 : (isBroad ? 0.062 : (isSunken ? 0.032 : 0.056));
+      const pts = [
+        [0, len * 0.55, 0],
+        [0, len * 0.12, jut * (isHooked ? 0.86 : 0.58)],
+        [0, -len * 0.36, jut],
+        [0, -len * 0.52, jut * (isHooked ? 0.54 : 0.42)]
+      ];
+      return paintVerts(buildTaperTube(pts, wTop, wTip, 4, 4, { squashY: isBroad ? 0.72 : 0.82 }), { top: 0xffffff, bot: 0x625a58, inPlace: true });
+    }
+
     /* ---- HIGH-CRAFT SCULPTED HUMANOID / SKULL / ILLITHID / HELMED HEAD ---- */
     function makeHumanoidHead(opts = {}) {
       const head = grp(opts.name || 'head');
       const s = opts.scale || 1;
       const skin = opts.skinMat;
       const accent = opts.accentMat || skin;
+      const style = opts.faceStyle || 'human';
       const eyeM = opts.eyeMat || mat(0xffe088, { emissive: 0xffaa22, emissiveIntensity: 0.78, rough: 0.12, tex: 'none' });
       const skinC = skin && skin.color ? skin.color : null;
-      const darkSkin = skinC && (skinC.r * 0.3 + skinC.g * 0.59 + skinC.b * 0.11) < 0.36;
-      const lipM = opts.lipMat || mat(darkSkin ? 0x261a28 : 0x884846, { rough: 0.52, tex: 'skinSmooth' });
+      const skinLuma = skinC ? (skinC.r * 0.3 + skinC.g * 0.59 + skinC.b * 0.11) : 0.5;
+      const darkSkin = skinLuma < 0.36;
+      const lipHex = opts.lipColor !== undefined ? opts.lipColor
+        : (style === 'vampire' ? 0x4a1622 : (style === 'undead' || style === 'mummy' ? 0x36302c : (style === 'brute' || style === 'goblin' ? 0x3e3226 : (darkSkin ? 0x261a28 : 0x6e443e))));
+      const lipM = opts.lipMat || mat(lipHex, { rough: 0.56, tex: 'skinSmooth' });
 
-      add(head, G.cyl(0.115 * s, 0.135 * s, 0.22 * s, 8), skin, [0, -0.14 * s, -0.02 * s]);
+      // Species-proportioned visible muscular neck bridging cleanly down into torso trapezius!
+      const neckMul = style === 'brute' ? 1.36 : (style === 'giant' || style === 'dwarf' ? 1.22 : (style === 'elf' || style === 'vampire' || style === 'fey_soft' ? 0.82 : 1.02));
+      add(head, G.cyl(0.115 * s * neckMul, 0.152 * s * neckMul, 0.36 * s, 8), skin, [0, -0.19 * s, -0.025 * s]);
 
       if (opts.skull) {
-        add(head, G.sphere(0.28 * s, 11, 8), skin, [0, 0.14 * s, -0.02 * s], null, [0.92, 1.06, 1.04]);
-        add(head, G.box(0.35 * s, 0.09 * s, 0.22 * s), skin, [0, 0.03 * s, 0.13 * s]);
-        addBrowRidge(head, { scale: s, mat: skin, xInner: 0.04, xMid: 0.12, xOut: 0.20, yInner: 0.20, yPeak: 0.23, yBack: 0.19, zFront: 0.27, zMid: 0.24, zBack: 0.10, rStart: 0.032, rEnd: 0.018 });
+        // Upgraded menacing sculpted skull (Lich, Death Knight, Skeleton, Death Cultist, Bone Devil!)
+        const skGeo = cachedGeo('hd_skull_undead5', () => buildHumanoidSkullGeo('undead'));
+        add(head, skGeo, skin, [0, 0, 0], null, [s, s, s]);
+        addBrowRidge(head, { scale: s, mat: skin, xInner: 0.035, xMid: 0.115, xOut: 0.195, yInner: 0.20, yPeak: 0.24, yBack: 0.19, zFront: 0.26, zMid: 0.23, zBack: 0.08, rStart: 0.034, rEnd: 0.018 });
         for (const sx of [-1, 1]) {
-          add(head, G.sphere(0.086 * s, 8, 6), sharedSocketMat, [sx * 0.10 * s, 0.13 * s, 0.22 * s]);
-          add(head, G.sphere(0.044 * s, 7, 5), eyeM, [sx * 0.10 * s, 0.13 * s, 0.27 * s]);
+          add(head, G.sphere(0.072 * s, 7, 5), sharedSocketMat, [sx * 0.095 * s, 0.155 * s, 0.205 * s], null, [1.08, 0.88, 0.72]);
+          add(head, G.sphere(0.032 * s, 6, 5), eyeM, [sx * 0.095 * s, 0.155 * s, 0.245 * s]);
         }
-        add(head, G.cone(0.038 * s, 0.09 * s, 3), sharedSocketMat, [0, 0.04 * s, 0.26 * s]);
+        // Dark hollow nasal cavity + sculpted upper skeletal teeth
+        add(head, G.cone(0.034 * s, 0.085 * s, 3), sharedSocketMat, [0, 0.075 * s, 0.255 * s]);
+        addToothRow(head, { upper: true, mode: 'arch', count: 6, width: 0.18 * s, zFront: 0.235 * s, zCurve: 0.04 * s, gumY: -0.005 * s, len: 0.056 * s, radius: 0.015 * s, toothMat: skin });
         const jaw = grp('jaw');
-        jaw.position.set(0, -0.06 * s, 0.04 * s);
-        add(jaw, G.cyl(0.14 * s, 0.11 * s, 0.12 * s, 7), skin, [0, -0.05 * s, 0.08 * s], null, [1.05, 1, 1.15]);
-        for (let i = -2; i <= 2; i++) {
-          add(jaw, G.box(0.032 * s, 0.055 * s, 0.03 * s), skin, [i * 0.044 * s, 0.03 * s, 0.18 * s]);
-        }
+        jaw.position.set(0, -0.055 * s, 0.035 * s);
+        const skJaw = cachedGeo('hd_jaw_undead5', () => buildHumanoidJawGeo('undead'));
+        add(jaw, skJaw, skin, [0, 0, 0], null, [s, s, s]);
+        addToothRow(jaw, { upper: false, mode: 'arch', count: 5, interlock: true, width: 0.16 * s, zFront: 0.195 * s, zCurve: 0.035 * s, gumY: 0.025 * s, len: 0.048 * s, radius: 0.014 * s, toothMat: skin });
         head.add(jaw);
         if (opts.crownMat) addCrown(head, opts.crownMat, s);
         if (opts.flameMat) {
           for (let i = 0; i < 6; i++) {
             const ang = (i / 6) * Math.PI * 2;
-            add(head, G.featherBlade(), opts.flameMat, [Math.cos(ang) * 0.16 * s, 0.32 * s, Math.sin(ang) * 0.16 * s], [0, -ang, 0], [0.55 * s, 0.56 * s, 0.55 * s]);
+            add(head, G.featherBlade(), opts.flameMat, [Math.cos(ang) * 0.16 * s, 0.34 * s, Math.sin(ang) * 0.16 * s], [0, -ang, 0], [0.55 * s, 0.56 * s, 0.55 * s]);
           }
         }
         return { head, jaw };
       }
 
       if (opts.tentacleFace) {
-        // ICONIC MIND FLAYER: Glossy wet bulbous cephalopod cranium + curved brow + 4 sinuous outward-curling S-curved tentacles with suction cups!
+        // ICONIC MIND FLAYER: Glossy wet bulbous cephalopod cranium + heavy curved brow + sunken pale glowing eyes + 4 sinuous sucker tentacles!
         const wetSkin = mat(skin.color.getHex(), { rough: 0.16, metal: 0.08, tex: 'skinSmooth', bumpScale: 0.012 });
-        const suckerM = mat(0xdfadd2, { rough: 0.22, tex: 'none' });
-        add(head, G.sphere(0.30 * s, 11, 8), wetSkin, [0, 0.14 * s, 0.02 * s], null, [0.96, 1.08, 1.08]);
-        add(head, G.sphere(0.32 * s, 11, 8), wetSkin, [0, 0.24 * s, -0.14 * s], [-0.28, 0, 0], [0.98, 1.05, 1.26]);
-        addBrowRidge(head, { scale: s, mat: wetSkin, xInner: 0.05, xMid: 0.14, xOut: 0.23, yInner: 0.18, yPeak: 0.22, yBack: 0.17, zFront: 0.28, zMid: 0.25, zBack: 0.08, rStart: 0.036, rEnd: 0.020 });
+        add(head, G.sphere(0.29 * s, 11, 8), wetSkin, [0, 0.15 * s, 0.02 * s], null, [0.92, 1.10, 1.08]);
+        add(head, G.sphere(0.32 * s, 11, 8), wetSkin, [0, 0.25 * s, -0.14 * s], [-0.28, 0, 0], [0.96, 1.05, 1.28]);
+        addBrowRidge(head, { scale: s, mat: wetSkin, xInner: 0.045, xMid: 0.135, xOut: 0.225, yInner: 0.18, yPeak: 0.23, yBack: 0.18, zFront: 0.29, zMid: 0.25, zBack: 0.08, rStart: 0.040, rEnd: 0.020 });
         for (const sx of [-1, 1]) {
-          addDetailedEye(head, 0.058 * s, eyeM, [sx * 0.12 * s, 0.14 * s, 0.25 * s], { scleraMat: eyeM, noPupil: true });
-          add(head, G.cyl(0.035 * s, 0.055 * s, 0.22 * s, 6), wetSkin, [sx * 0.24 * s, 0.08 * s, 0.06 * s], [0.4, 0, -sx * 0.2]);
+          addDetailedEye(head, 0.056 * s, eyeM, [sx * 0.115 * s, 0.145 * s, 0.245 * s], {
+            predator: true, side: sx, rotY: sx * 0.22, scleraMat: eyeM, noPupil: true, hoodMat: wetSkin
+          });
+          add(head, G.cyl(0.035 * s, 0.055 * s, 0.22 * s, 6), wetSkin, [sx * 0.23 * s, 0.08 * s, 0.06 * s], [0.4, 0, -sx * 0.2]);
         }
         const jaw = grp('jaw');
         jaw.position.set(0, -0.04 * s, 0.12 * s);
         add(jaw, G.torus(0.11 * s, 0.045 * s, 6, 10), wetSkin, [0, 0, 0.12 * s]);
         head.add(jaw);
 
-        // 4 SINUOUS S-CURVED MOUTH TENTACLES WITH CLEARLY VISIBLE PALE SUCTION CUPS!
         const suckerBright = mat(0xf2c8ea, { rough: 0.20, tex: 'none' });
         const tentList = [];
         for (let i = 0; i < 4; i++) {
@@ -1752,66 +2113,145 @@
         return { head, jaw, faceTentacles: tentList };
       }
 
-      // Expressive Sculpted Humanoid Face (smooth skin + curved brow + nose + cheeks + lips + ears!)
-      add(head, G.sphere(0.275 * s, 11, 8), skin, [0, 0.12 * s, 0], null, [0.90, 1.06, 0.98]);
+      // 1. SCULPTED ANGULAR PLANAR CRANIUM (baked eye orbits, brow shelf, cheekbones, hollow temples!)
+      const skullGeo = cachedGeo(`hd_skull5_${style}`, () => buildHumanoidSkullGeo(style));
+      add(head, skullGeo, skin, [0, 0, 0], null, [s, s, s]);
+
+      // 2. BROW RIDGE, NOSE BRIDGE/TIP, EARS & STERN UPPER MOUTH (NO cartoon bumps, NO default smile!)
       if (!opts.faceless) {
-        addBrowRidge(head, { scale: s, mat: skin, xInner: 0.04, xMid: 0.12, xOut: 0.20, yInner: 0.19, yPeak: 0.21, yBack: 0.18, zFront: 0.26, zMid: 0.24, zBack: 0.12, rStart: 0.026, rEnd: 0.014 });
-        add(head, G.cone(0.040 * s, 0.13 * s, 5), skin, [0, 0.08 * s, 0.27 * s], [0.32, 0, 0]);
+        const heavyBrow = style === 'brute' || style === 'goblin' || style === 'dwarf' || style === 'giant';
+        const sharpBrow = style === 'fiend' || style === 'vampire' || style === 'elf' || style === 'undead';
+        addBrowRidge(head, {
+          scale: s, mat: skin,
+          xInner: 0.032, xMid: 0.112, xOut: 0.195,
+          yInner: heavyBrow ? 0.205 : (sharpBrow ? 0.202 : 0.212),
+          yPeak: heavyBrow ? 0.238 : (sharpBrow ? 0.242 : 0.236),
+          yBack: 0.200,
+          zFront: heavyBrow ? 0.275 : 0.252,
+          zMid: heavyBrow ? 0.245 : 0.228,
+          zBack: 0.08,
+          rStart: heavyBrow ? 0.038 : 0.028,
+          rEnd: heavyBrow ? 0.020 : 0.014
+        });
+
+        // Real sculpted 3D nose bridge + tip + shaded nostril underside!
+        const noseGeo = cachedGeo(`hd_nose5_${style}`, () => buildNoseGeo(style));
+        add(head, noseGeo, skin, [0, 0.115 * s, 0.228 * s], null, [s, s, s]);
+
+        // Species-shaped ears (plain human/giant, curved pointed elf/fey, long swept goblin/orc!)
+        const isGobEars = style === 'goblin' || style === 'brute';
+        const isElfEars = opts.ears === 'pointed' || style === 'elf' || style === 'fey_soft';
         for (const sx of [-1, 1]) {
-          add(head, G.sphere(0.082 * s, 6, 5), skin, [sx * 0.15 * s, 0.05 * s, 0.18 * s], null, [1.0, 0.72, 0.85]);
-          if (opts.ears !== 'pointed') {
-            add(head, G.sphere(0.048 * s, 5, 4), skin, [sx * 0.25 * s, 0.10 * s, -0.02 * s], null, [0.45, 1.25, 0.75]);
+          if (isElfEars && style === 'goblin') {
+            add(head, G.featherBlade(), skin, [sx * 0.23 * s, 0.145 * s, -0.02 * s], [-0.18, sx * 0.42, -sx * 1.38], [0.46 * s, 0.56 * s, 0.34 * s]);
+          } else if (isElfEars) {
+            add(head, G.featherBlade(), skin, [sx * 0.215 * s, 0.155 * s, -0.02 * s], [-0.32, sx * 0.45, -sx * 1.18], [0.34 * s, 0.44 * s, 0.28 * s]);
+          } else if (!isGobEars && style !== 'mummy') {
+            add(head, G.sphere(0.044 * s, 5, 4), skin, [sx * 0.225 * s, 0.12 * s, -0.02 * s], [0, sx * 0.18, 0], [0.38, 1.32, 0.72]);
+          } else if (style === 'brute') {
+            add(head, G.sphere(0.056 * s, 5, 4), skin, [sx * 0.265 * s, 0.12 * s, -0.02 * s], [0, sx * 0.25, -sx * 0.2], [0.48, 1.15, 0.76]);
           }
         }
-        add(head, G.box(0.13 * s, 0.026 * s, 0.04 * s), lipM, [0, -0.015 * s, 0.25 * s]);
+
+        // Stern neutral-to-menacing upper mouth line + dark oral shadow seam (NO smile!)
+        const mW = style === 'brute' || style === 'goblin' ? 0.145 : (style === 'fey_soft' ? 0.088 : 0.112);
+        add(head, G.box(mW * s, 0.018 * s, 0.036 * s), lipM, [0, 0.004 * s, 0.232 * s]);
+        add(head, G.box((mW * 0.94) * s, 0.012 * s, 0.030 * s), sharedSocketMat, [0, -0.010 * s, 0.230 * s]);
+
+        // Fangs / exposed teeth per species (Vampire, Fiend, Goblin, Drow/Drider, Undead!)
+        if (style === 'vampire' || style === 'fiend' || style === 'goblin') {
+          for (const sx of [-1, 1]) {
+            add(head, G.cone(0.014 * s, 0.058 * s, 4), sharedToothMat, [sx * 0.040 * s, -0.024 * s, 0.238 * s], [Math.PI + 0.12, 0, 0]);
+          }
+        } else if (style === 'undead' || style === 'mummy') {
+          addToothRow(head, { upper: true, mode: 'arch', count: 5, width: 0.13 * s, zFront: 0.236 * s, zCurve: 0.02 * s, gumY: -0.002 * s, len: 0.038 * s, radius: 0.012 * s, toothMat: sharedToothMat });
+        }
       }
 
+      // 3. SCULPTED ARTICULATED ANGULAR LOWER JAW & CHIN (rest rotation 0,0,0 -> +X opens downward!)
       const jaw = grp('jaw');
-      jaw.position.set(0, -0.06 * s, 0.04 * s);
-      const sharpJaw = !!opts.sharpHair;
-      add(jaw, G.sphere(0.165 * s, 8, 6), skin, [0, -0.04 * s, 0.08 * s], null, sharpJaw ? [0.76, 0.58, 0.94] : [1.02, 0.72, 1.15]);
+      jaw.position.set(0, -0.048 * s, 0.028 * s);
+      const jawGeo = cachedGeo(`hd_jaw6_${style}`, () => buildHumanoidJawGeo(style));
+      add(jaw, jawGeo, skin, [0, 0, 0], null, [s, s, s]);
       if (!opts.faceless) {
-        add(jaw, G.box((sharpJaw ? 0.095 : 0.11) * s, 0.020 * s, 0.04 * s), lipM, [0, 0.02 * s, (sharpJaw ? 0.17 : 0.20) * s]);
+        const lW = style === 'brute' || style === 'goblin' ? 0.124 : (style === 'fey_soft' ? 0.074 : 0.094);
+        add(jaw, G.box(lW * s, 0.017 * s, 0.034 * s), lipM, [0, 0.024 * s, (style === 'brute' ? 0.196 : 0.172) * s]);
       }
       head.add(jaw);
 
+      // 4. SEATED RECESSED EYES UNDER BROW RIDGE (predator/slit/glowing for threats; soft seated for fey_soft — ZERO googly whites!)
+      const isThreatEye = style !== 'fey_soft';
+      const isSlitEye = !!opts.slitEyes || style === 'fiend' || style === 'goblin' || style === 'vampire';
+      const isGlowHollow = style === 'undead' || style === 'mummy';
+      const eyeR = (style === 'fey_soft' ? 0.048 : (style === 'brute' || style === 'giant' ? 0.044 : 0.046)) * s;
+      const eyeZ = (isGlowHollow ? 0.195 : 0.208) * s;
+      const eyeX = (style === 'brute' ? 0.104 : (style === 'elf' || style === 'vampire' ? 0.088 : 0.094)) * s;
+
       if (opts.cyclops) {
-        addDetailedEye(head, 0.125 * s, eyeM, [0, 0.15 * s, 0.24 * s], { predator: !!opts.predatorEyes, hoodMat: skin });
+        addDetailedEye(head, 0.112 * s, eyeM, [0, 0.162 * s, 0.222 * s], { predator: true, slit: false, hoodMat: skin });
       } else if (!opts.faceless) {
         for (const sx of [-1, 1]) {
-          addDetailedEye(head, 0.048 * s, eyeM, [sx * 0.10 * s, 0.14 * s, 0.23 * s], {
-            predator: !!opts.predatorEyes, slit: !!opts.slitEyes, side: sx, rotY: sx * 0.14, hoodMat: skin
+          addDetailedEye(head, eyeR, eyeM, [sx * eyeX, 0.162 * s, eyeZ], {
+            predator: isThreatEye,
+            slit: isSlitEye,
+            noPupil: isGlowHollow,
+            scleraMat: isGlowHollow ? sharedSocketMat : undefined,
+            side: sx,
+            rotY: sx * 0.18,
+            hoodMat: skin,
+            lean: false
           });
         }
       }
 
+      // Mummy facial linen cross-bandages framing the sunken glowing eyes!
+      if (style === 'mummy') {
+        const wrapM = mat(0xbfa980, { rough: 0.94, tex: 'skinWrapped' });
+        add(head, G.torus(0.245 * s, 0.032 * s, 5, 12), wrapM, [0, 0.235 * s, 0.01 * s], [Math.PI / 2 + 0.12, 0, 0.10]);
+        add(head, G.torus(0.225 * s, 0.028 * s, 5, 12), wrapM, [0, 0.035 * s, 0.02 * s], [Math.PI / 2 - 0.10, 0, -0.14]);
+      }
+
       if (opts.tusks) {
-        const tm = mat(0xf2ead6, { rough: 0.28, tex: 'bone' });
-        for (const sx of [-1, 1]) addCurvedHorn(jaw, 'nasal', 0.20 * s, 0.036 * s, tm, [sx * 0.11 * s, 0.01 * s, 0.15 * s], sx);
+        const tm = mat(0xf0e6ce, { rough: 0.28, tex: 'bone' });
+        for (const sx of [-1, 1]) addCurvedHorn(jaw, 'nasal', 0.22 * s, 0.038 * s, tm, [sx * 0.095 * s, 0.018 * s, 0.19 * s], sx);
       }
+
+      // 5. MULTI-LAYERED SCULPTED BEARD & MUSTACHE MASS (lean geometry, replaces smooth cone beard!)
       if (opts.beardMat) {
-        const bd = cachedGeo('sculpt_beard2', () => buildLathe([[0.01, -0.48], [0.09, -0.32], [0.19, -0.10], [0.21, 0.05]], 9, { pleats: 6, pleatAmp: 0.10 }));
-        add(jaw, bd, opts.beardMat, [0, -0.02 * s, 0.11 * s], [0.12, 0, 0], [s, s, s * 0.75]);
-      }
-      if (opts.hairMat) {
-        if (opts.sharpHair) {
-          // Flowing swept-back dark-elf locks draping down behind the temples & shoulders (NOT short crown spikes!)
-          add(head, G.sphere(0.28 * s, 9, 7), opts.hairMat, [0, 0.20 * s, -0.06 * s], null, [1.02, 0.86, 1.12]);
-          for (let i = 0; i < 6; i++) {
-            const u = (i / 5) - 0.5;
-            const lockPts = [
-              [u * 0.36 * s, 0.24 * s, -0.06 * s],
-              [u * 0.44 * s, 0.04 * s, -0.24 * s],
-              [u * 0.48 * s, -0.32 * s, -0.34 * s]
-            ];
-            add(head, buildTaperTube(lockPts, 0.085 * s, 0.022 * s, 5, 6), opts.hairMat);
-          }
-        } else {
-          add(head, G.foliageClump(0.30 * s), opts.hairMat, [0, 0.20 * s, -0.05 * s], null, [1.02, 0.96, 1.06]);
+        for (const sx of [-1, 1]) {
+          add(head, buildTaperTube([[0, 0.014 * s, 0.235 * s], [sx * 0.07 * s, 0.004 * s, 0.225 * s], [sx * 0.13 * s, -0.052 * s, 0.185 * s]], 0.028 * s, 0.012 * s, 4, 4), opts.beardMat);
+          add(jaw, buildTaperTube([[sx * 0.105 * s, 0.02 * s, 0.11 * s], [sx * 0.115 * s, -0.14 * s, 0.13 * s], [sx * 0.07 * s, -0.32 * s, 0.11 * s]], 0.062 * s, 0.020 * s, 4, 4), opts.beardMat);
         }
+        add(jaw, buildTaperTube([[0, 0.00 * s, 0.16 * s], [0, -0.17 * s, 0.18 * s], [0, -0.42 * s, 0.14 * s]], 0.088 * s, 0.022 * s, 5, 5), opts.beardMat);
       }
-      if (opts.ears === 'pointed') {
-        for (const sx of [-1, 1]) add(head, G.featherBlade(), skin, [sx * 0.28 * s, 0.14 * s, -0.02 * s], [0, sx * 0.35, -sx * 1.15], [0.36 * s, 0.36 * s, 0.36 * s]);
+
+      // 6. DIRECTIONAL LAYERED HAIR STRANDS / LOCKS (lifted cleanly proud of forehead — ZERO z-fighting or skin poke-through!)
+      if (opts.hairMat) {
+        const longLocks = !!opts.sharpHair || style === 'elf' || style === 'fiend' || style === 'fey_soft';
+        const wildLocks = style === 'brute' || style === 'giant';
+        const aristo = style === 'vampire' || (!longLocks && !wildLocks);
+        // Contoured hair crown seated cleanly proud (+0.028*s) above skull dome so forehead NEVER clips!
+        add(head, G.sphere(0.278 * s, 8, 6), opts.hairMat, [0, 0.248 * s, -0.044 * s], null, [1.02, 0.88, 1.10]);
+        if (aristo) {
+          add(head, G.cone(0.052 * s, 0.10 * s, 4), opts.hairMat, [0, 0.278 * s, 0.228 * s], [Math.PI - 0.36, 0, 0]);
+        }
+        const lockCount = 5;
+        for (let i = 0; i < lockCount; i++) {
+          const u = (i / (lockCount - 1)) - 0.5;
+          const dropY = longLocks ? -0.34 : (wildLocks ? -0.18 : -0.11);
+          const flareX = u * (longLocks ? 0.48 : (wildLocks ? 0.52 : 0.40));
+          const flareZ = -0.06 - (1 - Math.abs(u) * 1.4) * 0.18;
+          const lockPts = [
+            [u * 0.32 * s, 0.30 * s, -0.04 * s],
+            [flareX * s, (0.08 + (wildLocks ? (i % 2) * 0.04 : 0)) * s, (flareZ - 0.08) * s],
+            [(flareX * 1.08) * s, dropY * s, (flareZ - (longLocks ? 0.16 : 0.10)) * s]
+          ];
+          add(head, buildTaperTube(lockPts, (wildLocks ? 0.092 : 0.078) * s, 0.018 * s, 4, 4), opts.hairMat);
+        }
+      } else if (!opts.helm && (style === 'undead' || style === 'fiend' || style === 'brute' || style === 'giant')) {
+        // Subtle sculpted cranial ridge / battle scar on bald threats so the crown isn't a featureless ball!
+        const ridgeM = mat(skinC ? skinC.clone().multiplyScalar(0.76).getHex() : 0x44403c, { rough: 0.78, tex: 'skinSmooth' });
+        add(head, buildTaperTube([[0, 0.29 * s, 0.17 * s], [0, 0.41 * s, 0.01 * s], [0, 0.33 * s, -0.18 * s]], 0.020 * s, 0.010 * s, 4, 4), ridgeM);
       }
       if (opts.helm === 'knight') {
         const helmGeo = cachedGeo('knight_sallet4', () => paintVerts(buildLathe([
@@ -1839,10 +2279,11 @@
         add(head, G.torus(0.31 * s, 0.035 * s, 5, 14), accent, [0, 0.18 * s, 0], [Math.PI / 2, 0, 0]);
         for (const sx of [-1, 1]) addCurvedHorn(head, 'bull', 0.52 * s, 0.065 * s, opts.hornMat || mat(0xd8cbb0, { tex: 'bone' }), [sx * 0.26 * s, 0.24 * s, 0.02 * s], sx);
       } else if (opts.helm === 'hood') {
-        const hdGeo = cachedGeo('sculpt_hood2', () => paintVerts(buildLathe([
-          [0.40, -0.14], [0.38, 0.12], [0.34, 0.32], [0.22, 0.48], [0.06, 0.62], [0.01, 0.66]
-        ], 12, { pleats: 6, pleatAmp: 0.07 }), { top: 0xffffff, bot: 0x9c9696, inPlace: true }));
-        add(head, hdGeo, accent, [0, 0.04 * s, -0.04 * s], [-0.26, 0, 0], [s, s, s]);
+        // SNUG OPEN-FRONT DRAPED COWL (drapes right down over brow & temples while leaving Cultist eyes/nose/mouth clearly visible!)
+        const hoodWall = G.cyl(0.31 * s, 0.36 * s, 0.46 * s, 10, 1, true, Math.PI * 0.34, Math.PI * 1.32);
+        add(head, hoodWall, accent, [0, 0.10 * s, -0.04 * s], [-0.14, 0, 0]);
+        add(head, G.cone(0.33 * s, 0.40 * s, 8), accent, [0, 0.34 * s, -0.06 * s], [-0.48, 0, 0], [1.02, 1.0, 1.15]);
+        add(head, G.torus(0.285 * s, 0.038 * s, 5, 12, Math.PI * 1.32), accent, [0, 0.22 * s, 0.12 * s], [0.24, 0, -Math.PI * 0.16]);
       } else if (opts.helm === 'wizardHat') {
         add(head, G.torus(0.42 * s, 0.14 * s, 6, 14), accent, [0, 0.30 * s, 0], [Math.PI / 2, 0, 0], [1, 1, 0.22]);
         const tip = cachedGeo('wiz_cone3', () => buildTaperTube([[0, 0.30, 0], [0.04, 0.62, -0.06], [0.16, 0.88, -0.22], [0.28, 0.96, -0.34]], 0.28, 0.02, 8, 8));
@@ -1888,10 +2329,10 @@
     }
 
     function addCrown(parent, crownMat, s = 1) {
-      add(parent, G.torus(0.27 * s, 0.042 * s, 6, 16), crownMat, [0, 0.35 * s, 0], [Math.PI / 2, 0, 0]);
+      add(parent, G.torus(0.255 * s, 0.038 * s, 5, 14), crownMat, [0, 0.305 * s, -0.01 * s], [Math.PI / 2, 0, 0]);
       for (let i = 0; i < 7; i++) {
         const ang = (i / 7) * Math.PI * 2;
-        add(parent, G.featherBlade(), crownMat, [Math.cos(ang) * 0.26 * s, 0.36 * s, Math.sin(ang) * 0.26 * s], [0, -ang, 0], [0.28 * s, (i === 0 ? 0.26 : 0.18) * s, 0.28 * s]);
+        add(parent, G.featherBlade(), crownMat, [Math.cos(ang) * 0.245 * s, 0.315 * s, Math.sin(ang) * 0.245 * s - 0.01 * s], [0, -ang, 0], [0.26 * s, (i === 0 ? 0.25 : 0.17) * s, 0.26 * s]);
       }
     }
 
@@ -2005,8 +2446,9 @@
           break;
         case 'club':
         case 'greatclub': {
-          const cMul = type === 'greatclub' ? 1.55 : 1.0;
-          const cl = cachedGeo(`club2_${cMul}`, () => buildLathe([[0.03, 0], [0.04, 0.28], [0.08, 0.65], [0.14, 0.92], [0.09, 1.02], [0.01, 1.06]], 8, { pleats: 5, pleatAmp: 0.12 }));
+          const cMul = type === 'greatclub' ? 1.58 : 1.0;
+          // Slimmer gnarled tapered club (reads unmistakably as a bludgeon, NOT a wide flat shield!)
+          const cl = cachedGeo(`club5_${cMul}`, () => buildLathe([[0.024, 0], [0.032, 0.26], [0.058, 0.62], [0.095, 0.90], [0.072, 1.04], [0.01, 1.10]], 8, { pleats: 5, pleatAmp: 0.14 }));
           add(w, cl, gm, [0, 0, 0], null, [s * cMul, s * cMul, s * cMul]);
           break;
         }
@@ -2259,14 +2701,23 @@
       return finalize(rig, cfg.size || 'Large');
     }
 
-    /* ---- 2. REBUILT DETAILED HUMANOID / ROBED CASTER / GIANT / KNIGHT BUILDER ---- */
+    /* ---- 2. REBUILT DETAILED HUMANOID / ROBED CASTER / GIANT / GENIE / KNIGHT BUILDER ---- */
     function buildHumanoid(cfg) {
       const rig = createRig(cfg.name);
       const isBone = !!cfg.skull || !!cfg.skeletal;
+      const faceStyle = inferFaceProfile(cfg);
+      const autoSkinTex = isBone ? 'bone'
+        : (cfg.headType === 'beak' ? 'feathers'
+        : (cfg.headType === 'beast' ? 'fur'
+        : (faceStyle === 'mummy' ? 'skinWrapped'
+        : (faceStyle === 'undead' ? 'skinUndead'
+        : (faceStyle === 'brute' || faceStyle === 'goblin' ? 'skinWarty'
+        : (faceStyle === 'giant' || faceStyle === 'dwarf' ? 'skinGiant'
+        : (faceStyle === 'fiend' ? 'skinFiend' : 'skinSmooth')))))));
       const skin = mat(cfg.skinColor || 0xc8a484, {
-        rough: cfg.skinRough !== undefined ? cfg.skinRough : (isBone ? 0.56 : 0.62),
+        rough: cfg.skinRough !== undefined ? cfg.skinRough : (isBone ? 0.56 : (faceStyle === 'undead' || faceStyle === 'mummy' ? 0.88 : 0.64)),
         metal: cfg.skinMetal || 0.04,
-        tex: cfg.skinTex || (isBone ? 'bone' : (cfg.headType === 'beak' ? 'feathers' : (cfg.headType === 'beast' ? 'fur' : 'skinSmooth'))),
+        tex: cfg.skinTex || autoSkinTex,
         transparent: !!cfg.ghostly, opacity: cfg.ghostly ? 0.58 : 1,
         emissive: cfg.skinEmissive || 0x000000, emissiveIntensity: cfg.skinEmissive ? 0.5 : 0
       });
@@ -2307,11 +2758,49 @@
         add(lL, G.sphere(0.11, 7, 5), armor, [0, -0.18, 0.14], null, [0.92, 0.56, 1.55]);
         add(lR, G.sphere(0.11, 7, 5), armor, [0, -0.18, 0.14], null, [0.92, 0.56, 1.55]);
         rig.body.add(lL, lR); rig.leftLeg = lL; rig.rightLeg = lR;
-      } else if (cfg.lowerBody === 'ghostTail') {
+      } else if (cfg.lowerBody === 'ghostTail' || cfg.lowerBody === 'genieVortex') {
         rig.floating = true;
-        rig.flyHeight = cfg.flyHeight || 0.38;
-        const gt = buildTaperTube([[0, hipY, 0], [0, hipY - 0.42 * h, -0.10], [0.06, hipY - 0.88 * h, -0.24], [-0.04, hipY - 1.25 * h, -0.45]], 0.34 * w, 0.02, 8, 10, { flute: 5 });
-        add(rig.body, gt, cloth);
+        rig.flyHeight = cfg.flyHeight || 0.42;
+        if (cfg.lowerBody === 'genieVortex') {
+          // REBUILT LIVING ELEMENTAL GENIE VORTEX TAIL (Dao/Djinni/Efreeti/Marid): swirling smoke/cloud/flame/wave rings driven live in rig.onUpdate!
+          const vCol = cfg.vortexColor || cfg.clothColor || 0x5588cc;
+          const vGlow = cfg.vortexGlow || cfg.accentColor || vCol;
+          const vCoreM = mat(vCol, { rough: 0.36, transparent: true, opacity: 0.80, emissive: vGlow, emissiveIntensity: 0.48, tex: 'none' });
+          const vRingM = mat(vGlow, { rough: 0.24, transparent: true, opacity: 0.62, emissive: vGlow, emissiveIntensity: 0.72, tex: 'none', doubleSided: true });
+          vRingM.depthWrite = false;
+          // Sinuous tapered swirling tail core curving gracefully down into an elemental funnel
+          const gt = buildTaperTube([
+            [0, hipY + 0.04, 0], [0.06 * w, hipY * 0.66, -0.06], [-0.08 * w, hipY * 0.32, -0.18],
+            [0.05 * w, -0.04, -0.34], [0, -0.30, -0.48]
+          ], 0.38 * w, 0.03, 8, 12, { flute: 5 });
+          add(rig.body, gt, vCoreM);
+          // 4 stacked tilted spiral wind/smoke/flame/wave rings rotating at staggered speeds in rig.onUpdate!
+          const gRings = [];
+          for (let r = 0; r < 4; r++) {
+            const frac = r / 3;
+            const ringR = (0.48 - frac * 0.26) * w;
+            const rg = grp(`genieRing_${r}`);
+            rg.position.set(0, hipY * (0.86 - frac * 0.72), -frac * 0.24);
+            add(rg, G.torus(ringR, (0.075 - frac * 0.015) * w, 5, 14, Math.PI * 1.55), r % 2 === 0 ? vRingM : vCoreM, [0, 0, 0], [Math.PI / 2 + 0.16, 0, r * 1.2]);
+            rig.body.add(rg); rig.animatedParts.push(rg); gRings.push(rg);
+          }
+          // 2 curling trailing elemental wisps mapped to rig.tentacles so they billow in idle!
+          for (const sx of [-1, 1]) {
+            const wisp = makeCurvedTentacle([[0, 0, 0], [sx * 0.28 * w, -0.34, -0.14], [sx * 0.44 * w, -0.74, -0.34], [sx * 0.24 * w, -1.06, -0.52]], 0.095 * w, 0.018 * w, vRingM, { name: 'genieWisp_' + sx });
+            wisp.position.set(sx * 0.26 * w, hipY * 0.72, -0.06);
+            rig.body.add(wisp); rig.tentacles.push(wisp);
+          }
+          rig.onUpdate = (t) => {
+            gRings.forEach((rg, idx) => {
+              rg.rotation.y = t * (2.2 + idx * 0.75) * (idx % 2 === 0 ? 1 : -1);
+              rg.position.x = Math.sin(t * 2.4 + idx * 1.3) * 0.06 * (idx + 1);
+            });
+            vRingM.emissiveIntensity = 0.62 + Math.sin(t * 5.2) * 0.22;
+          };
+        } else {
+          const gt = buildTaperTube([[0, hipY, 0], [0, hipY - 0.42 * h, -0.10], [0.06, hipY - 0.88 * h, -0.24], [-0.04, hipY - 1.25 * h, -0.45]], 0.34 * w, 0.02, 8, 10, { flute: 5 });
+          add(rig.body, gt, cloth);
+        }
       } else if (cfg.lowerBody === 'serpent') {
         const sMat = cfg.serpentMat || skin;
         const coil = buildTaperTube([
@@ -2371,7 +2860,7 @@
         }
         add(torsoGroup, G.sphere(0.22 * w, 8, 6), skin, [0, 0.06, 0], null, [1.45, 0.55, 0.85]);
       } else {
-        add(torsoGroup, G.torsoHumanoid(), armor, [0, 0, 0], null, [w * 1.12, torsoH * 1.24, w * 1.08]);
+        add(torsoGroup, G.torsoHumanoid(), cfg.bareChest ? skin : armor, [0, 0, 0], null, [w * 1.12, torsoH * 1.24, w * 1.08]);
         if (cfg.bellyBulge) {
           // Natural drooping lower gut positioned low on the waist (leaving shoulders & chest distinct!)
           add(torsoGroup, G.sphere(0.27 * w, 9, 7), skin, [0, torsoH * 0.18, 0.14 * w], null, [1.06, 0.84, 0.94]);
@@ -2388,14 +2877,23 @@
         } else if (!cfg.lowerBody || cfg.lowerBody === 'legs') {
           add(torsoGroup, G.featherBlade(), cloth, [0, 0.10, 0.22 * w], [0.12, 0, Math.PI], [0.92 * w, 0.54 * h, 0.42]);
         }
+
+        // Sculpted TRAPEZIUS / SHOULDER YOKE + ARMORED GORGET so heads never perch on thin necks or bare cones!
+        const trapMat = cfg.bareChest ? skin : (isRobe ? cloth : armor);
+        const trapW = (faceStyle === 'brute' || faceStyle === 'giant' ? 0.34 : 0.28) * w;
+        add(torsoGroup, G.cyl(trapW * 0.62, trapW * 1.18, 0.16 * h, 8), trapMat, [0, torsoH * 0.94, -0.02], null, [1.22, 1.0, 0.82]);
+        if (armorMetal >= 0.45 && !isRobe && !cfg.bareChest) {
+          add(torsoGroup, G.torus(0.20 * w, 0.036 * w, 5, 12), accent, [0, torsoH * 0.96, 0.01], [Math.PI / 2 + 0.10, 0, 0], [1.10, 0.95, 1]);
+        }
       }
 
       if (cfg.cape) {
         const capeGeo = cachedGeo(`cape2_${w.toFixed(2)}_${h.toFixed(2)}`, () => paintVerts(buildCurvedCape(0.76 * w, torsoH + legLen * 0.78), { top: 0xffffff, bot: 0x90888c, inPlace: true }));
         add(torsoGroup, capeGeo, cloth, [0, torsoH * 0.20, -0.22 * w], [0.10, 0, 0]);
         if (cfg.collar) {
-          add(torsoGroup, G.cyl(0.42 * w, 0.26 * w, 0.34, 10, 1, true, Math.PI * 0.62, Math.PI * 1.76), cloth, [0, torsoH + 0.10, -0.06], [0.18, 0, 0]);
-          add(torsoGroup, G.torus(0.41 * w, 0.025 * w, 5, 14, Math.PI * 1.4), accent, [0, torsoH + 0.26, -0.09], [Math.PI / 2 + 0.18, 0, -Math.PI * 0.2]);
+          // FIXED OPEN-FRONT HIGH COLLAR (thetaStart = 0.36*PI, thetaLength = 1.28*PI wraps ONLY around sides & back — NEVER clips Vampire/Archmage mouth!)
+          add(torsoGroup, G.cyl(0.42 * w, 0.28 * w, 0.34, 10, 1, true, Math.PI * 0.36, Math.PI * 1.28), cloth, [0, torsoH + 0.10, -0.06], [0.16, 0, 0]);
+          add(torsoGroup, G.torus(0.41 * w, 0.025 * w, 5, 14, Math.PI * 1.22), accent, [0, torsoH + 0.26, -0.09], [Math.PI / 2 + 0.16, 0, Math.PI * 0.89]);
         }
       }
       if (cfg.pauldrons) {
@@ -2446,7 +2944,14 @@
 
       if (cfg.rightWeapon) {
         const rw = makeWeapon(cfg.rightWeapon, mat(cfg.weaponColor || 0xc4ccd6, { metal: 0.84, rough: 0.24, tex: 'metal', emissive: cfg.weaponGlow || 0x000000, emissiveIntensity: cfg.weaponGlow ? 0.8 : 0 }), accent, (cfg.weaponScale || 1) * h);
-        rw.position.set(0, -armLen, 0.06); rw.rotation.set(Math.PI * 0.42, 0, 0);
+        if (cfg.weaponPose === 'shoulder') {
+          // Net shaft angle = armX (-1.35) + rwX (+0.72) = -0.63 rad => shaft leans UP (+0.81 Y) & BACK (-0.59 Z) over shoulder, splayed slightly outward!
+          rw.position.set(0.06, -armLen * 0.94, 0.04);
+          rw.rotation.set(0.72, 0, -0.24);
+        } else {
+          rw.position.set(0, -armLen, 0.06);
+          rw.rotation.set(Math.PI * 0.42, 0, 0);
+        }
         aR.userData.poseGroup.add(rw); rig.weapons.push(rw);
       }
       if (cfg.leftWeapon) {
@@ -2471,7 +2976,7 @@
         torsoGroup.add(head); rig.head = head; rig.jaw = jaw;
       } else if (cfg.twoHeads) {
         for (const sx of [-1, 1]) {
-          const { head, jaw } = makeHumanoidHead({ scale: headScale * 0.9, skinMat: skin, accentMat: armor, eyeMat: eyeM, tusks: cfg.tusks, hairMat: cloth });
+          const { head, jaw } = makeHumanoidHead({ scale: headScale * 0.9, faceStyle, skinMat: skin, accentMat: armor, eyeMat: eyeM, tusks: cfg.tusks, hairMat: cloth });
           head.position.set(sx * 0.24 * w, torsoH + 0.18 * h, 0.04);
           torsoGroup.add(head);
           if (sx < 0) { rig.head = head; rig.jaw = jaw; } else rig.extraHeads.push(head);
@@ -2479,6 +2984,8 @@
       } else {
         const hRes = makeHumanoidHead({
           scale: headScale, skinMat: skin,
+          faceStyle,
+          lipColor: cfg.lipColor,
           accentMat: cfg.helmColor ? mat(cfg.helmColor, { rough: cfg.helmMetal >= 0.5 ? 0.26 : 0.74, metal: cfg.helmMetal || 0.2, tex: cfg.helmMetal >= 0.5 ? 'metal' : 'cloth' }) : accent,
           trimMat: accent,
           eyeMat: eyeM, skull: cfg.skull, crownMat: cfg.crown ? accent : null,
@@ -2495,7 +3002,7 @@
           tentacleFace: cfg.tentacleFace, snakeHair: cfg.snakeHair,
           snakeMat: cfg.snakeColor ? mat(cfg.snakeColor, { rough: 0.40, tex: 'scalesFine' }) : null
         });
-        hRes.head.position.set(0, torsoH + 0.18 * h, 0.02);
+        hRes.head.position.set(0, torsoH + 0.24 * h, 0.02);
         torsoGroup.add(hRes.head); rig.head = hRes.head; rig.jaw = hRes.jaw;
         if (hRes.faceTentacles) {
           hRes.faceTentacles.forEach(ft => rig.tentacles.push(ft));

@@ -61,13 +61,14 @@
     return K.finalize(rig, "Large");
   };
 
-  // 116: Efreeti — crimson-skinned brass-armored fire genie rising from blazing smoke with flaming scimitar & horns
+  // 116: Efreeti — crimson-skinned muscular fire genie rising from an animated blazing smoke-and-ember vortex with flaming scimitar & horns (no football-pad shoulders!)
   M["Efreeti"] = (K) => K.buildHumanoid({
-    name: "Efreeti", size: "Large", skinColor: 0xb82418, skinEmissive: 0x661004,
+    name: "Efreeti", size: "Large", faceStyle: "fiend", skinColor: 0xb82418, skinEmissive: 0x661004,
     armorColor: 0xc28a32, armorMetal: 0.85, clothColor: 0x3a1014, accentColor: 0xffaa28, eyeColor: 0xffee55,
-    horns: true, hornScale: 1.15, hornColor: 0x221010, beardColor: 0xff6614, beardGlow: 0xff3300,
-    lowerBody: "ghostTail", flyHeight: 0.42, pauldrons: true, bareArms: true,
-    rightWeapon: "scimitar", weaponColor: 0xff7722, weaponGlow: 0xff4400, weaponScale: 1.25, width: 1.26, heightMul: 1.18
+    horns: true, hornScale: 1.05, hornColor: 0x221010, beardColor: 0xff6614, beardGlow: 0xff3300,
+    lowerBody: "genieVortex", vortexColor: 0x4a160c, vortexGlow: 0xff5a12, flyHeight: 0.46,
+    bareChest: true, bareArms: true,
+    rightWeapon: "scimitar", weaponColor: 0xff7722, weaponGlow: 0xff4400, weaponScale: 1.25, width: 1.22, heightMul: 1.18
   });
 
   // 117: Elemental Cataclysm — gargantuan 4-element maelstrom titan (lava core, storm halo, ice spikes, boulder fists)
@@ -707,18 +708,18 @@
     hornStyle: "whiskers", hornLen: 1.48, neckMul: 1.34, spineCount: 10, chinSpikes: true, tailMul: 1.24, tailTip: "fin"
   });
 
-  // 165: Gorgon — ICONIC iron-plated mechanical bull with sweeping steel horns & green petrifying vapor vents
+  // 165: Gorgon — ICONIC iron-plated mechanical bull with proportioned curved steel horns & green petrifying vapor vents
   M["Gorgon"] = (K) => K.buildQuadruped({
     name: "Gorgon", size: "Large", skinColor: 0x5c646e, accentColor: 0x3a4048, eyeColor: 0x66ff44,
     rough: 0.30, metal: 0.88, accentMetal: 0.9, width: 1.32, length: 1.78, legLen: 0.88, footEnd: "hoof",
-    armorPlates: true, hornStyle: "bull", hornLen: 1.05, hornColor: 0xaeb6c0, snoutLen: 0.62, tailSegs: 4, tailTip: "club"
+    armorPlates: true, hornStyle: "bull", hornLen: 0.56, hornColor: 0xaeb6c0, snoutLen: 0.62, tailSegs: 4, tailTip: "club"
   });
 
-  // 166: Brazen Gorgon — furnace-heated burnished bronze bull construct with glowing molten seams & fiery horns
+  // 166: Brazen Gorgon — furnace-heated burnished bronze bull construct with glowing molten seams & proportioned fiery horns
   M["Brazen Gorgon"] = (K) => K.buildQuadruped({
     name: "Brazen Gorgon", size: "Large", skinColor: 0xb47434, accentColor: 0x7c481c, eyeColor: 0xffaa22,
     emissive: 0x551804, rough: 0.28, metal: 0.88, width: 1.38, length: 1.85, legLen: 0.90, footEnd: "hoof",
-    armorPlates: true, hornStyle: "bull", hornLen: 1.22, hornColor: 0xff7722, snoutLen: 0.66, tailSegs: 4, tailTip: "flame"
+    armorPlates: true, hornStyle: "bull", hornLen: 0.64, hornColor: 0xff7722, snoutLen: 0.66, tailSegs: 4, tailTip: "flame"
   });
 
   // 167: Goristro — colossal minotaur-like siege-engine abyssal demon with gigantic curved bull horns & massive hooves

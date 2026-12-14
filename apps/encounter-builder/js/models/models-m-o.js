@@ -69,12 +69,13 @@
     wings: "bat", wingSpan: 2.55, wingColor: 0x6c281c, tailSegs: 6, tailUp: true, tailTip: "spikes"
   });
 
-  // 229: Marid — massive regal turquoise water-genie rising from foaming wave coils with coral crown & gleaming trident
+  // 229: Marid — massive regal turquoise water-genie rising from an animated surging wave-and-foam vortex with coral crown & gleaming trident (no football-pad shoulders!)
   M["Marid"] = (K) => K.buildHumanoid({
-    name: "Marid", size: "Large", helm: "crown", helmColor: 0xe6c852, skinColor: 0x368aa4,
+    name: "Marid", size: "Large", faceStyle: "giant", helm: "crown", helmColor: 0xe6c852, skinColor: 0x368aa4,
     armorColor: 0x226882, clothColor: 0x1a4c64, accentColor: 0x66ffee, eyeColor: 0x88ffff,
-    lowerBody: "ghostTail", flyHeight: 0.42, beardColor: 0xd8f4fc, bareArms: true, pauldrons: true,
-    rightWeapon: "trident", weaponColor: 0x77eeff, weaponGlow: 0x22bbdd, weaponScale: 1.2, width: 1.28, heightMul: 1.18
+    lowerBody: "genieVortex", vortexColor: 0x1a6894, vortexGlow: 0x88f4ff, flyHeight: 0.48,
+    beardColor: 0xd8f4fc, bareChest: true, bareArms: true,
+    rightWeapon: "trident", weaponColor: 0x77eeff, weaponGlow: 0x22bbdd, weaponScale: 1.2, width: 1.24, heightMul: 1.18
   });
 
   // 230: Marilith — ICONIC SIX-ARMED demon warlord with giant emerald serpent lower body & SIX gleaming scimitars!
@@ -175,9 +176,10 @@
     const wood = K.mat(0x6e4420, { rough: 0.78, tex: 'wood', bumpScale: 0.05 });
     const iron = K.mat(0x363b42, { metal: 0.88, rough: 0.28, tex: 'metal' });
     const brass = K.mat(0xd4a43c, { metal: 0.88, rough: 0.24, tex: 'metal' });
-    const gum = K.mat(0x741826, { rough: 0.24, tex: 'hide' });
+    const gum = K.mat(0x661624, { rough: 0.24, tex: 'hide' });
     const toothM = K.mat(0xf5eedc, { rough: 0.24, tex: 'bone' });
-    const tongueM = K.mat(0xa82874, { rough: 0.18, tex: 'hide' });
+    const tongueM = K.mat(0x5c1628, { rough: 0.16, metal: 0.08, tex: 'hide', bumpScale: 0.032 });
+    const tongueGrooveM = K.mat(0x3a0c18, { rough: 0.20, tex: 'none' });
     const eyeM = K.mat(0xffee22, { emissive: 0xffbb00, emissiveIntensity: 1.05, rough: 0.10, tex: 'none' });
 
     // Lower oak chest box with iron strapping, corner rivets, brass lockplate & gaping lower gums/teeth
@@ -230,10 +232,13 @@
     rig.body.add(head);
     rig.head = head;
 
-    // Glossy sinuous sticky purple tongue curling over the chest front (compact so death collapse stays grounded!)
+    // Flattened ribbon-tapered dark crimson-plum wet textured tongue dipping cleanly out of the lower mouth (clears all 4 yellow lid eyes!)
     const tongue = K.grp('tongue');
-    tongue.position.set(0, 0.68, 0.18);
-    K.add(tongue, K.taperTube([[0, 0, 0], [0.08, 0.04, 0.36], [-0.14, -0.14, 0.66], [0.08, -0.34, 0.78]], 0.13, 0.032, 6, 8), tongueM);
+    tongue.position.set(0, 0.58, 0.28);
+    const tPts = [[0, 0, 0], [0.02, -0.06, 0.28], [-0.14, -0.22, 0.56], [0.06, -0.36, 0.68], [0.16, -0.32, 0.74]];
+    K.add(tongue, K.taperTube(tPts, 0.16, 0.022, 8, 10, { squashY: 0.34 }), tongueM);
+    // Subtle dark central dorsal groove along the flattened tongue
+    K.add(tongue, K.taperTube([[0, 0.032, 0.04], [0.02, -0.03, 0.28], [-0.13, -0.19, 0.54]], 0.022, 0.008, 4, 6), tongueGrooveM);
     rig.body.add(tongue); rig.tentacles.push(tongue);
     return K.finalize(rig, "Medium");
   };
