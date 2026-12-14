@@ -39,6 +39,7 @@
         yOffset: Number(c.pngMeta.yOffset) || 0,
         flipX: !!c.pngMeta.flipX
       } : null,
+      groupCount: Math.max(1, Number(c.groupCount) || parseInt((/\(x(\d+)\)$/.exec(c.name || '') || [])[1], 10) || 1),
       slotIndex: typeof c.slotIndex === 'number' ? c.slotIndex : 0
     }));
 
@@ -54,7 +55,28 @@
         displayName: c.displayName,
         displayed: c.kind === 'pc' ? true : c.displayed
       })),
-      displayedMonsters: combatants.filter(c => c.kind === 'monster' && c.displayed),
+      // Grouped combatants (one tracker row, pooled HP) expand to one
+      // stage copy per creature. Damage drains copies in sequence: copy i
+      // shows the slice of the pooled HP bar that belongs to it, and dies
+      // when its slice empties.
+      displayedMonsters: combatants
+        .filter(c => c.kind === 'monster' && c.displayed)
+        .flatMap(c => {
+          if (c.groupCount <= 1) return [c];
+          const cleanName = c.displayName.replace(/\s*\(x\d+\)$/, '');
+          return Array.from({ length: c.groupCount }, (_, i) => {
+            const slice = Math.max(0, Math.min(1, c.hpRatio * c.groupCount - i));
+            return {
+              ...c,
+              id: c.id + '#' + i,
+              groupId: c.id,
+              displayName: cleanName,
+              hpRatio: slice,
+              isDead: c.isDead || slice <= 0,
+              bossMode: c.bossMode && i === 0
+            };
+          });
+        }),
       activeCombatant: combatants.find(c => c.id === rawState.activeId) || null,
       scene: {
         environment: (rawState.scene && rawState.scene.environment) || 'dungeon',

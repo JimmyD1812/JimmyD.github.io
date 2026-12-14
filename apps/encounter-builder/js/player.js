@@ -447,8 +447,18 @@
       updateTurnBanner(state);
     }
 
+    function resolveStageId(id) {
+      if (!id || animEngine.actors.has(id)) return id;
+      // Grouped combatant: animate the first still-standing copy
+      for (const [copyId, meta] of spawnedMeta) {
+        if (copyId.startsWith(id + '#') && !meta.data.isDead) return copyId;
+      }
+      return id;
+    }
+
     function handleAnimEvent(evt) {
       if (!evt || !evt.kind) return;
+      if (evt.monsterId) evt = { ...evt, monsterId: resolveStageId(evt.monsterId) };
       if (evt.kind === 'attack') {
         animEngine.triggerAttack(evt.monsterId, evt.anim, evt.dmg, evt.label);
         if (global.EBAudio) {

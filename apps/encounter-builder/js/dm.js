@@ -422,6 +422,7 @@
         size: monster.size || 'Medium',
         type: monster.type || 'Monstrosity',
         ac: monster.AC || 12,
+        groupCount: qtyMultiplier,
         hp: (monster.HP || 10) * qtyMultiplier,
         maxHp: (monster.HP || 10) * qtyMultiplier,
         init: 10 + (monster.init || 0),
