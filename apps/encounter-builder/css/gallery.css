@@ -1,0 +1,255 @@
+/* ============================================================================
+   MODEL GALLERY VIEW (?view=gallery)
+   Browse, filter, inspect & animate all 407 procedural 3D monster models.
+   ============================================================================ */
+body.mode-gallery {
+  background: #0d0e14 !important;
+  color: #eee5d2;
+  font-family: 'Bookinsanity', 'EB Garamond', Georgia, serif;
+}
+
+#galleryView {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.gal-header {
+  background: #141218;
+  border-bottom: 2px solid #b89a67;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.gal-title {
+  font-family: 'Nodesto Caps Condensed', 'Cinzel', serif;
+  font-size: 2.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4e4c0;
+}
+.gal-sub {
+  font-family: 'Scaly Sans', sans-serif;
+  font-size: 0.85rem;
+  color: #b8a888;
+}
+.gal-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gal-btn {
+  background: #1e1c26;
+  border: 1px solid #b89a67;
+  color: #f4e4c0;
+  padding: 7px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'Scaly Sans Caps', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gal-btn:hover { background: #b89a67; color: #141218; }
+.gal-btn.accent { background: #7a2016; border-color: #c84232; color: #fff6e4; }
+.gal-btn.accent:hover { background: #9c2b1b; }
+
+.gal-filters {
+  background: #141620;
+  border-bottom: 1px solid rgba(184, 154, 103, 0.25);
+  padding: 14px 28px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.gal-filters input, .gal-filters select {
+  background: #1b1e2c;
+  border: 1px solid rgba(184, 154, 103, 0.4);
+  color: #f4ece0;
+  padding: 8px 12px;
+  border-radius: 3px;
+  font-family: 'Scaly Sans', sans-serif;
+  font-size: 0.9rem;
+}
+.gal-count {
+  font-family: 'Scaly Sans Caps', sans-serif;
+  color: #e6c268;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.gal-audit-bar {
+  background: #141b16;
+  border-bottom: 1px solid #3c6c46;
+  padding: 12px 28px;
+  font-family: 'Scaly Sans', sans-serif;
+  font-size: 0.88rem;
+  color: #b8f0c0;
+  display: none;
+}
+.gal-audit-bar.visible { display: block; }
+
+.gal-grid {
+  padding: 24px 28px 60px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 16px;
+}
+
+.gal-card {
+  background: #171924;
+  border: 1px solid rgba(184, 154, 103, 0.3);
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  display: flex;
+  flex-direction: column;
+}
+.gal-card:hover {
+  transform: translateY(-3px);
+  border-color: #e6c268;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.gal-thumb-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(circle at 50% 60%, #242638, #0e1018);
+  position: relative;
+  overflow: hidden;
+}
+.gal-thumb-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gal-card-meta {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gal-card-name {
+  font-family: 'Mr Eaves Small Caps', 'Cinzel', serif;
+  font-size: 1.05rem;
+  color: #f6ead0;
+  line-height: 1.15;
+}
+.gal-card-sub {
+  font-family: 'Scaly Sans', sans-serif;
+  font-size: 0.74rem;
+  color: #9e9688;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Interactive 3D Stage Inspector Modal */
+.gal-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 12, 0.88);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.gal-modal.open { display: flex; }
+
+.gal-inspector {
+  width: min(1120px, 96vw);
+  height: min(740px, 92vh);
+  background: #141620;
+  border: 2px solid #b89a67;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 1.35fr 340px;
+  overflow: hidden;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.85);
+}
+.gal-stage-pane {
+  position: relative;
+  background: #0a0c14;
+}
+#galStageCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#galStageCanvas:active { cursor: grabbing; }
+.gal-stage-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  font-family: 'Scaly Sans', sans-serif;
+  font-size: 0.74rem;
+  color: rgba(235, 224, 198, 0.65);
+  pointer-events: none;
+}
+
+.gal-controls-pane {
+  background: #181a26;
+  border-left: 1px solid rgba(184, 154, 103, 0.35);
+  padding: 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gal-insp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.gal-insp-name {
+  font-family: 'Nodesto Caps Condensed', 'Cinzel', serif;
+  font-size: 1.85rem;
+  color: #ffe8b0;
+  line-height: 1.05;
+}
+.gal-insp-tags {
+  font-family: 'Scaly Sans', sans-serif;
+  font-size: 0.8rem;
+  color: #b8aa90;
+}
+.gal-sec-title {
+  font-family: 'Scaly Sans Caps', sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d8b262;
+  border-bottom: 1px solid rgba(184, 154, 103, 0.25);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.gal-btn-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gal-parts-box {
+  font-family: monospace;
+  font-size: 0.74rem;
+  color: #a8c4d8;
+  background: #10121c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 10px;
+  border-radius: 3px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .gal-filters { grid-template-columns: 1fr 1fr; }
+  .gal-inspector { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+}
