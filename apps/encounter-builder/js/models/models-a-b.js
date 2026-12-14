@@ -24,68 +24,112 @@
     rightWeapon: "spear", weaponColor: 0xc2c8d0, width: 0.88, heightMul: 0.98
   });
 
-  // 003: Aboleth — three-eyed aquatic aberration with 4 undulating tentacles & tail fluke
+  // 003: Aboleth — sculpted streamlined aquatic aberration with 3 vertical glowing slit eyes, undulating dorsal sails & 4 sweeping curved tendrils
   M["Aboleth"] = (K) => {
     const rig = K.createRig("Aboleth");
-    const skin = K.mat(0x3a645a, { rough: 0.32, metal: 0.12 });
-    const belly = K.mat(0x88b498, { rough: 0.35 });
-    const finM = K.mat(0x284a48, { rough: 0.4, doubleSided: true });
-    const eyeM = K.mat(0xff2838, { emissive: 0xff1822, emissiveIntensity: 1.0 });
-    rig.floating = true; rig.flyHeight = 0.65;
-    // Sleek tapered body
-    K.add(rig.body, K.G.sphere(0.68, 12, 9), skin, [0, 0.8, 0.45], null, [1.15, 0.72, 1.65]);
-    K.add(rig.body, K.G.sphere(0.54, 10, 8), belly, [0, 0.56, 0.42], null, [1.0, 0.45, 1.45]);
-    // 3 vertical crimson eyes on brow ridge
-    const head = K.grp('head'); head.position.set(0, 0.92, 1.25);
-    K.add(head, K.G.box(0.72, 0.52, 0.78), skin, [0, 0, 0]);
+    const skin = K.mat(0x2f5e56, { rough: 0.24, metal: 0.18 });
+    const belly = K.mat(0x88bca0, { rough: 0.28 });
+    const finM = K.mat(0x1f4442, { rough: 0.35, doubleSided: true });
+    const eyeM = K.mat(0xff2838, { emissive: 0xff1822, emissiveIntensity: 1.1 });
+    rig.floating = true; rig.flyHeight = 0.68;
+    // Sleek sculpted manta-eel torso (LatheGeometry)
+    const bodyGeo = K.lathe([[0.01, -1.2], [0.22, -0.92], [0.46, -0.35], [0.68, 0.28], [0.76, 0.72], [0.58, 1.08], [0.01, 1.24]], 18, { squashZ: 0.62 });
+    K.add(rig.body, bodyGeo, skin, [0, 0.85, 0.25], [Math.PI / 2, 0, 0]);
+    K.add(rig.body, bodyGeo, belly, [0, 0.66, 0.25], [Math.PI / 2, 0, 0], [0.84, 0.90, 0.55]);
+    // Sculpted head with 3 vertical crimson slit eyes + recessed brow ridges
+    const head = K.grp('head'); head.position.set(0, 0.94, 1.38);
+    K.add(head, K.sculptedSphere(0.46, 14, 10, 'organic', 0.08), skin, [0, 0, 0], null, [1.22, 0.85, 1.15]);
     for (let i = 0; i < 3; i++) {
-      K.add(head, K.G.sphere(0.085, 8, 6), eyeM, [0, 0.18 - i * 0.13, 0.40], null, [1.5, 0.7, 0.8]);
+      K.addDetailedEye(head, 0.088, eyeM, [0, 0.20 - i * 0.14, 0.45], { slit: true });
     }
     const jaw = K.grp('jaw'); jaw.position.set(0, -0.22, 0.15);
-    K.add(jaw, K.G.box(0.56, 0.16, 0.52), belly, [0, -0.05, 0.22]);
+    K.add(jaw, K.G.sphere(0.32, 10, 8), belly, [0, -0.05, 0.22], null, [1.25, 0.42, 1.1]);
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
-    // Dorsal crest + lateral gill frills
-    for (let i = 0; i < 5; i++) {
-      K.add(rig.body, K.G.cone(0.14, 0.52 - i * 0.06, 4), finM, [0, 1.32 - i * 0.05, 0.85 - i * 0.42], [-0.45, 0, 0], [0.25, 1, 1.4]);
+    // Sweeping scalloped dorsal fin sail + lateral pectoral fins
+    for (let i = 0; i < 6; i++) {
+      K.add(rig.body, K.G.featherBlade(), finM, [0, 1.28 - i * 0.05, 0.92 - i * 0.36], [-0.52, Math.PI / 2, 0], [0.42, 0.68 - i * 0.06, 0.35]);
     }
-    // 4 long lashing tentacles
+    for (const sx of [-1, 1]) {
+      K.add(rig.body, K.G.featherBlade(), finM, [sx * 0.66, 0.78, 0.55], [0.3, -sx * 0.5, -sx * 1.35], [0.65, 0.95, 0.4]);
+    }
+    // 4 long lashing organic tentacles
     for (let i = 0; i < 4; i++) {
       const sx = i < 2 ? -1 : 1;
-      const zo = (i % 2) * 0.35;
-      const tn = K.makeChain(6, 0.09, 0.025, 0.34, skin, { dir: [sx * 0.48, -0.18, 0.65], tip: 'stinger', tipMat: eyeM, name: 'tent_' + i });
-      tn.position.set(sx * 0.62, 0.68, 0.55 - zo);
+      const zo = (i % 2) * 0.38;
+      const tn = K.makeChain(6, 0.095, 0.022, 0.36, skin, { dir: [sx * 0.52, -0.16, 0.65], rings: true, tip: 'stinger', tipMat: eyeM, name: 'tent_' + i });
+      tn.position.set(sx * 0.62, 0.70, 0.58 - zo);
       rig.body.add(tn); rig.tentacles.push(tn);
     }
-    // Long serpentine fluked tail
-    const tail = K.makeChain(6, 0.40, 0.08, 0.45, skin, { dir: [0, 0, -1], tip: 'fin', tipMat: finM, name: 'tail' });
-    tail.position.set(0, 0.78, -0.55);
+    const tail = K.makeChain(6, 0.38, 0.07, 0.46, skin, { dir: [0, 0, -1], spines: true, spineMat: finM, tip: 'fin', tipMat: finM, name: 'tail' });
+    tail.position.set(0, 0.80, -0.75);
     rig.body.add(tail); rig.tail = tail;
     return K.finalize(rig, "Large");
   };
 
-  // 004: Air Elemental — swirling translucent cyclone vortex with cloud shoulders & storm eyes
+  // 004: Air Elemental — REBUILT swirling living tornado vortex: 7 stacked counter-spinning spiral wind-rings narrowing downward, orbiting debris, storm-cloud arms & crackling storm visage (NO cone!)
   M["Air Elemental"] = (K) => {
     const rig = K.createRig("Air Elemental");
-    const mist = K.mat(0xc8e4f4, { rough: 0.25, transparent: true, opacity: 0.68, emissive: 0x5588bb, emissiveIntensity: 0.3 });
-    const core = K.mat(0xeef8ff, { rough: 0.2, transparent: true, opacity: 0.85, emissive: 0x88ccff, emissiveIntensity: 0.6 });
-    const eyeM = K.mat(0xffffff, { emissive: 0xaaddff, emissiveIntensity: 1.0 });
-    rig.floating = true; rig.flyHeight = 0.25;
-    // Spiral tornado funnel
+    const mist = K.mat(0xcce8fa, { rough: 0.24, transparent: true, opacity: 0.48, emissive: 0x5599cc, emissiveIntensity: 0.38, tex: 'none', doubleSided: true });
+    const cloud = K.mat(0xeef8ff, { rough: 0.32, transparent: true, opacity: 0.72, emissive: 0x77bbee, emissiveIntensity: 0.45, tex: 'none' });
+    const windArc = K.mat(0xf4fcff, { rough: 0.14, transparent: true, opacity: 0.84, emissive: 0x99ddff, emissiveIntensity: 0.72, tex: 'none' });
+    const debrisM = K.mat(0x525864, { rough: 0.86, tex: 'stone' });
+    const eyeM = K.mat(0xffffff, { emissive: 0x99eeff, emissiveIntensity: 1.45, tex: 'none' });
+    rig.floating = true; rig.flyHeight = 0.28;
+
+    // 7 stacked tilted spinning tornado spiral rings narrowing downward into a whipping vortex funnel!
+    const vortexRings = [];
     for (let i = 0; i < 7; i++) {
-      const r = 0.16 + i * 0.13;
-      K.add(rig.body, K.G.torus(r, 0.09 + i * 0.015, 7, 16), i % 2 === 0 ? mist : core,
-        [Math.sin(i * 0.9) * 0.12, 0.25 + i * 0.28, Math.cos(i * 0.9) * 0.12], [Math.PI / 2 + 0.12, 0, 0]);
+      const u = i / 6; // 0 = narrow funnel tip at bottom, 1 = wide thunderhead shoulder cloud at top
+      const r = 0.14 + Math.pow(u, 1.15) * 0.78;
+      const y = 0.16 + u * 1.92;
+      const ringGrp = K.grp('vortexRing_' + i);
+      ringGrp.position.set(0, y, 0);
+      // Partial wind-stream arc + wispy cloud band + orbiting rock/leaf debris
+      K.add(ringGrp, K.G.torus(r, 0.052 + u * 0.045, 5, 14, Math.PI * 1.65), i % 2 === 0 ? windArc : mist, [0, 0, 0], [Math.PI / 2 + 0.18, 0, i * 0.9]);
+      K.add(ringGrp, K.G.torus(r * 0.74, 0.065 + u * 0.055, 5, 11, Math.PI * 1.25), cloud, [0, 0.04, 0], [Math.PI / 2 - 0.14, 0, i * 0.9 + 2.2]);
+      if (i >= 1 && i <= 5) {
+        K.add(ringGrp, K.G.oct(0.065 + u * 0.035, 0), debrisM, [r * 1.18, 0.06, 0], [i, i * 0.7, 0]);
+        K.add(ringGrp, K.G.featherBlade(), mist, [-r * 1.05, 0.0, 0], [0.4, 0, Math.PI / 2], [0.24, 0.36 + u * 0.25, 0.2]);
+      }
+      rig.body.add(ringGrp);
+      rig.animatedParts.push(ringGrp);
+      vortexRings.push({ grp: ringGrp, baseY: y, u, idx: i });
     }
-    K.add(rig.body, K.G.cone(0.95, 2.2, 12), mist, [0, 1.15, 0], [Math.PI, 0, 0]);
-    const head = K.grp('head'); head.position.set(0, 2.35, 0.15);
-    K.add(head, K.G.ico(0.42, 1), core, [0, 0, 0]);
-    K.add(head, K.G.sphere(0.08, 7, 6), eyeM, [-0.14, 0.06, 0.36]);
-    K.add(head, K.G.sphere(0.08, 7, 6), eyeM, [0.14, 0.06, 0.36]);
+
+    // Translucent wispy storm-cloud thunderhead visage
+    const head = K.grp('head'); head.position.set(0, 2.38, 0.14);
+    K.add(head, K.sculptedSphere(0.42, 10, 8, 'foliage', 0.18), cloud, [0, 0.02, 0], null, [1.08, 0.88, 1.02]);
+    K.add(head, K.sculptedSphere(0.28, 8, 6, 'foliage', 0.16), mist, [-0.26, 0.18, -0.06]);
+    K.add(head, K.sculptedSphere(0.28, 8, 6, 'foliage', 0.16), mist, [0.26, 0.18, -0.06]);
+    K.addDetailedEye(head, 0.088, eyeM, [-0.15, 0.06, 0.34], { noPupil: true, noSocket: true, lean: true });
+    K.addDetailedEye(head, 0.088, eyeM, [0.15, 0.06, 0.34], { noPupil: true, noSocket: true, lean: true });
     rig.body.add(head); rig.head = head;
-    const aL = K.makeChain(4, 0.20, 0.06, 0.28, mist, { dir: [-0.8, -0.2, 0.4], name: 'leftArm' });
-    const aR = K.makeChain(4, 0.20, 0.06, 0.28, mist, { dir: [0.8, -0.2, 0.4], name: 'rightArm' });
-    aL.position.set(-0.65, 1.95, 0); aR.position.set(0.65, 1.95, 0);
+
+    // Swirling storm-cloud & debris cyclone arms (mapped to rig.leftArm / rig.rightArm!)
+    const buildWindArm = (side, name) => {
+      const a = K.makeCurvedTentacle([
+        [0, 0, 0], [side * 0.42, -0.10, 0.22], [side * 0.88, -0.22, 0.48], [side * 1.18, 0.06, 0.72]
+      ], 0.20, 0.032, cloud, { rings: 4, name });
+      K.add(a, K.sculptedSphere(0.24, 8, 6, 'foliage', 0.18), mist, [side * 0.38, -0.06, 0.20]);
+      K.add(a, K.G.oct(0.08, 0), debrisM, [side * 0.85, -0.14, 0.46]);
+      return a;
+    };
+    const aL = buildWindArm(-1, 'leftArm'); aL.position.set(-0.74, 1.98, 0);
+    const aR = buildWindArm(1, 'rightArm');  aR.position.set(0.74, 1.98, 0);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
+
+    // Live tornado spin + vortex precession in idle & combat!
+    rig.onUpdate = (t) => {
+      for (let i = 0; i < vortexRings.length; i++) {
+        const vr = vortexRings[i];
+        const speed = 5.4 - vr.u * 2.2; // tighter bottom spins faster like a real tornado!
+        vr.grp.rotation.y = t * speed * (vr.idx % 2 === 0 ? 1 : -0.78) + vr.idx;
+        const wobble = (1.1 - vr.u * 0.7) * 0.12;
+        vr.grp.position.x = Math.sin(t * 2.8 + vr.idx * 0.85) * wobble;
+        vr.grp.position.z = Math.cos(t * 2.5 + vr.idx * 0.85) * wobble;
+      }
+      windArc.emissiveIntensity = 0.65 + Math.sin(t * 9.0) * 0.22;
+    };
     return K.finalize(rig, "Large");
   };
 
@@ -134,9 +178,11 @@
     const hilt = K.mat(0xd4a438, { metal: 0.85, rough: 0.25 });
     const gem = K.mat(0x44ccff, { emissive: 0x44ccff, emissiveIntensity: 1.0 });
     rig.floating = true; rig.flyHeight = 0.65;
+    const armPivot = K.grp('rightArm');
     const sw = K.makeWeapon("greatsword", blade, hilt, 1.05);
     sw.rotation.set(0.28, 0, 0.12);
-    rig.body.add(sw); rig.weapons.push(sw); rig.rightArm = sw;
+    armPivot.add(sw);
+    rig.body.add(armPivot); rig.weapons.push(sw); rig.rightArm = armPivot;
     K.add(rig.body, K.G.oct(0.12, 0), gem, [0, 0.22, 0.05]);
     K.add(rig.body, K.G.torus(0.45, 0.02, 6, 20), gem, [0, 0.72, 0], [0.5, 0.4, 0]);
     return K.finalize(rig, "Small");
@@ -485,47 +531,76 @@
     return K.finalize(rig, "Huge");
   };
 
-  // 031: Beholder — ICONIC floating aberration sphere with giant central eye, fanged maw & 10 eyestalks
+  // 031: Beholder — ICONIC veined fleshy aberration orb with proud non-clipping central eye in sculpted socket, interlocking fangs & 10 curved tapering eyestalks
   M["Beholder"] = (K) => {
     const rig = K.createRig("Beholder");
-    const hide = K.mat(0x6e2e5c, { rough: 0.58, metal: 0.08 });
-    const plate = K.mat(0x4c1d40, { rough: 0.5 });
-    const sclera = K.mat(0xf5efe0, { rough: 0.2 });
-    const iris = K.mat(0xffaa18, { emissive: 0xff7700, emissiveIntensity: 0.85 });
-    const pupil = K.mat(0x0c080c, { rough: 0.1 });
-    const toothM = K.mat(0xf0e8d4, { rough: 0.3 });
-    rig.floating = true; rig.flyHeight = 0.78;
-    // Main armored orb
-    K.add(rig.body, K.G.sphere(0.88, 16, 12), hide, [0, 0.95, 0]);
-    K.add(rig.body, K.G.ico(0.90, 1), plate, [0, 0.98, -0.08], null, [0.98, 0.96, 0.92]);
-    // Giant central eye
-    const head = K.grp('head'); head.position.set(0, 1.02, 0.72);
-    K.add(head, K.G.sphere(0.36, 14, 10), sclera, [0, 0, 0]);
-    K.add(head, K.G.sphere(0.22, 12, 8), iris, [0, 0, 0.22]);
-    K.add(head, K.G.sphere(0.11, 8, 6), pupil, [0, 0, 0.37], null, [0.5, 1.2, 0.5]);
-    K.add(head, K.G.torus(0.37, 0.07, 7, 16), plate, [0, 0, 0.02]);
-    rig.body.add(head); rig.head = head;
-    // Wide grinning toothy maw with articulated lower jaw
-    const jaw = K.grp('jaw'); jaw.position.set(0, 0.52, 0.58);
-    K.add(jaw, K.G.box(0.86, 0.18, 0.42), plate, [0, -0.08, 0.16]);
-    for (let i = -3; i <= 3; i++) {
-      K.add(rig.body, K.G.cone(0.055, 0.20, 4), toothM, [i * 0.12, 0.58, 0.84], [Math.PI, 0, 0]);
-      K.add(jaw, K.G.cone(0.05, 0.18, 4), toothM, [i * 0.11, 0.08, 0.28]);
+    const hide = K.mat(0x6c2856, { rough: 0.56, metal: 0.06, tex: 'hide', bumpScale: 0.055 });
+    const ridge = K.mat(0x461538, { rough: 0.44, metal: 0.12, tex: 'chitin', bumpScale: 0.045 });
+    const sclera = K.mat(0xf8f2e4, { rough: 0.10, metal: 0.05, tex: 'none' });
+    const irisOuter = K.mat(0xcc5508, { emissive: 0x882800, emissiveIntensity: 0.55, rough: 0.14, tex: 'none' });
+    const iris = K.mat(0xffbb20, { emissive: 0xff8800, emissiveIntensity: 1.05, rough: 0.10, tex: 'none' });
+    const pupilM = K.mat(0x060408, { rough: 0.05, tex: 'none' });
+    const catchM = K.mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: 1.0, rough: 0.04, tex: 'none' });
+    const gum = K.mat(0x741626, { rough: 0.24, tex: 'hide' });
+    const toothM = K.mat(0xf4ecda, { rough: 0.24, tex: 'bone' });
+    rig.floating = true; rig.flyHeight = 0.80;
+
+    // Veined craggy fleshy orb (vertex-colored darker underside -> rich flushed crown)
+    const orbGeo = K.paintVerts(K.sculptedSphere(0.88, 13, 10, 'craggy', 0.07), { top: 0xffffff, bot: 0x7e6478, inPlace: true });
+    K.add(rig.body, orbGeo, hide, [0, 0.96, 0]);
+    // Sculpted chitinous brow & dorsal crown plates (cleanly hugging upper brow — no floating equator ovals!)
+    for (let i = 0; i < 4; i++) {
+      const spread = (i - 1.5) * 0.48;
+      K.add(rig.body, K.G.domedShell(0.24), ridge, [Math.sin(spread) * 0.66, 1.48 - Math.abs(spread) * 0.12, Math.cos(spread) * 0.42 + 0.16], [0.22, spread, 0], [0.95, 0.55, 0.90]);
     }
+    // Protruding fleshy orbital socket rim & heavy angry eyelids anchored on rig.body (NEVER clips during head sway!)
+    K.add(rig.body, K.G.torus(0.39, 0.105, 7, 16), ridge, [0, 1.06, 0.80]);
+    K.add(rig.body, K.G.torus(0.42, 0.09, 6, 14, Math.PI), hide, [0, 1.12, 0.86], [0.35, 0, 0]);
+    K.add(rig.body, K.G.torus(0.41, 0.07, 6, 14, Math.PI), hide, [0, 1.00, 0.84], [-0.28, 0, Math.PI]);
+    // Deep recessed socket interior backing
+    K.add(rig.body, K.G.sphere(0.38, 9, 7), gum, [0, 1.06, 0.72]);
+
+    // Central Eyeball (rig.head) seated PROUD at z=0.84 — sphere rotates smoothly inside its anchored socket with ZERO clipping!
+    const head = K.grp('head'); head.position.set(0, 1.06, 0.84);
+    K.add(head, K.G.sphere(0.35, 11, 9), sclera, [0, 0, 0]);
+    K.add(head, K.G.sphere(0.25, 10, 7), irisOuter, [0, 0, 0.14]);
+    K.add(head, K.G.sphere(0.20, 9, 7), iris, [0, 0, 0.20]);
+    K.add(head, K.G.sphere(0.13, 7, 5), pupilM, [0, 0, 0.30], null, [0.34, 1.25, 0.45]);
+    K.add(head, K.G.sphere(0.055, 6, 4), catchM, [0.10, 0.11, 0.34]);
+    rig.body.add(head); rig.head = head;
+
+    // Wide grinning maw with dark gums & shared properly oriented INTERLOCKING fangs!
+    K.add(rig.body, K.G.sphere(0.44, 10, 7), gum, [0, 0.56, 0.62], null, [1.22, 0.42, 0.56]);
+    const jaw = K.grp('jaw'); jaw.position.set(0, 0.50, 0.58);
+    K.add(jaw, K.G.torus(0.38, 0.095, 6, 13, Math.PI), ridge, [0, -0.06, 0.12], [Math.PI / 2, 0, Math.PI]);
+    K.addToothRow(rig.body, {
+      upper: true, mode: 'arch', count: 7, width: 0.72, zFront: 0.88, zCurve: 0.14,
+      gumY: 0.64, yCurve: 0.04, len: 0.21, radius: 0.046, toothMat: toothM
+    });
+    K.addToothRow(jaw, {
+      upper: false, mode: 'arch', count: 6, interlock: true, width: 0.68, zFront: 0.30, zCurve: 0.12,
+      gumY: 0.02, yCurve: 0.03, len: 0.19, radius: 0.042, toothMat: toothM
+    });
     rig.body.add(jaw); rig.jaw = jaw;
-    // 10 distinct radiating eyestalks!
+
+    // 10 organically curved & tapered fleshy eyestalks (TaperTube along S-curves, zero rotation clobber!)
     const eyeColors = [0xff3344, 0x33ddff, 0x77ff33, 0xffcc22, 0xdd44ff, 0xff6622, 0x44ffaa, 0xaa66ff, 0xff44aa, 0x66aaff];
     for (let i = 0; i < 10; i++) {
-      const ang = (i / 10) * Math.PI * 2;
-      const elev = 0.55 + (i % 2) * 0.32;
-      const es = K.makeChain(4, 0.075, 0.04, 0.22, hide, {
-        dir: [Math.cos(ang) * 0.65, elev, Math.sin(ang) * 0.55],
-        tip: 'eye',
-        tipMat: K.mat(eyeColors[i], { emissive: eyeColors[i], emissiveIntensity: 0.95 }),
-        eyeWhiteMat: sclera,
-        name: 'eyestalk_' + i
-      });
-      es.position.set(Math.cos(ang) * 0.58, 1.52 + (i % 2) * 0.12, Math.sin(ang) * 0.48);
+      const ang = (i / 10) * Math.PI * 2 + 0.15;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const len = 0.82 + (i % 2) * 0.22;
+      const es = K.grp('eyestalk_' + i);
+      es.position.set(ca * 0.52, 1.52 + (i % 2) * 0.10, sa * 0.44);
+      const pts = [
+        [0, -0.06, 0],
+        [ca * 0.24 * len, 0.44 * len, sa * 0.22 * len],
+        [ca * 0.62 * len, 0.78 * len, sa * 0.50 * len],
+        [ca * 0.74 * len, 0.68 * len, sa * 0.66 * len + 0.14]
+      ];
+      K.add(es, K.taperTube(pts, 0.088, 0.042, 6, 8, { rings: 4, ringAmp: 0.08 }), hide);
+      const tip = pts[3];
+      const eMat = K.mat(eyeColors[i], { emissive: eyeColors[i], emissiveIntensity: 1.05, rough: 0.12, tex: 'none' });
+      K.addDetailedEye(es, 0.095, eMat, tip, { scleraMat: sclera, noSocket: true, slit: true, lean: true });
       rig.body.add(es); rig.eyestalks.push(es);
     }
     return K.finalize(rig, "Large");
@@ -568,22 +643,35 @@
     hornStyle: "forward", hornLen: 1.28, snoutLen: 1.02, spineCount: 9, spineHeight: 1.55, neckMul: 1.24, chinSpikes: true, tailTip: "spikes"
   });
 
-  // 038: Black Pudding — glossy jet-black corrosive ooze dome with rising bubbles & lashing pseudopods
+  // 038: Black Pudding — sculpted undulating corrosive tar-ooze with blister domes, oil-sheen ripples & 3 lashing curved pseudopods!
   M["Black Pudding"] = (K) => {
     const rig = K.createRig("Black Pudding");
-    const ooze = K.mat(0x101014, { rough: 0.12, metal: 0.35, emissive: 0x121810, emissiveIntensity: 0.25 });
-    const sheen = K.mat(0x22262e, { rough: 0.08, metal: 0.5 });
-    K.add(rig.body, K.G.sphere(1.05, 14, 10), ooze, [0, 0.42, 0], null, [1.28, 0.52, 1.22]);
-    K.add(rig.body, K.G.sphere(0.68, 12, 8), ooze, [0.18, 0.72, 0.14], null, [1.0, 0.75, 0.95]);
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * Math.PI * 2;
-      K.add(rig.body, K.G.sphere(0.14 + (i % 3) * 0.06, 8, 6), sheen, [Math.cos(ang) * 0.72, 0.45 + (i % 2) * 0.24, Math.sin(ang) * 0.68]);
+    const ooze = K.mat(0x14151c, { rough: 0.22, metal: 0.34, tex: 'hide', bumpScale: 0.030, emissive: 0x0c1410, emissiveIntensity: 0.28 });
+    const sheen = K.mat(0x28323c, { rough: 0.10, metal: 0.52, tex: 'none' });
+    const acidM = K.mat(0x3a6428, { rough: 0.16, emissive: 0x244814, emissiveIntensity: 0.45, tex: 'none' });
+    // Sculpted irregular rippling tar mound (not a plain flat sphere!)
+    const moundGeo = K.paintVerts(K.lathe([
+      [1.12, 0.0], [1.06, 0.18], [0.92, 0.42], [0.76, 0.72], [0.46, 0.96], [0.01, 1.06]
+    ], 12, { pleats: 6, pleatAmp: 0.14 }), { top: 0xffffff, bot: 0x585c68, inPlace: true });
+    K.add(rig.body, moundGeo, ooze, [0, 0, 0]);
+    K.add(rig.body, K.sculptedSphere(0.56, 10, 7, 'craggy', 0.14), ooze, [0.22, 0.62, 0.14], null, [1.0, 0.78, 0.92]);
+    // Caustic tar blisters & bubbling acid pockets
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2;
+      const r = 0.44 + (i % 3) * 0.22;
+      K.add(rig.body, K.G.sphere(0.11 + (i % 3) * 0.05, 7, 5), i % 3 === 0 ? acidM : sheen, [Math.cos(ang) * r, 0.28 + (i % 2) * 0.34, Math.sin(ang) * r]);
     }
-    for (const sx of [-1, 1]) {
-      const p = K.makeChain(4, 0.22, 0.08, 0.30, ooze, { dir: [sx * 0.45, 0.52, 0.65], name: 'pseudopod_' + sx });
-      p.position.set(sx * 0.55, 0.52, 0.42);
+    // 3 sinuous rising curved pseudopods (fixed outward normals!)
+    const podSpecs = [
+      [-0.58, 0.48, 0.38, [[0, 0, 0], [-0.34, 0.46, 0.22], [-0.52, 0.92, 0.56], [-0.28, 1.18, 0.76]]],
+      [0.56, 0.52, 0.36,  [[0, 0, 0], [0.36, 0.52, 0.24], [0.48, 1.04, 0.52], [0.22, 1.28, 0.72]]],
+      [0.02, 0.82, -0.18, [[0, 0, 0], [0.14, 0.46, 0.14], [-0.12, 0.88, 0.36], [0.06, 1.08, 0.62]]]
+    ];
+    podSpecs.forEach(([px, py, pz, pts], idx) => {
+      const p = K.makeCurvedTentacle(pts, 0.20, 0.065, idx === 2 ? sheen : ooze, { rings: 3, name: 'pseudopod_' + idx });
+      p.position.set(px, py, pz);
       rig.body.add(p); rig.tentacles.push(p);
-    }
+    });
     return K.finalize(rig, "Large");
   };
 
@@ -625,34 +713,39 @@
     }
   });
 
-  // 042: Tree Blight — corrupted dead-tree horror with gaping bark maw, twisted antlers & blood-sap eyes
+  // 042: Tree Blight — sculpted twisted deadwood horror with curved gnarling roots, antlered dead branches & glowing sap maw
   M["Tree Blight"] = (K) => {
     const rig = K.createRig("Tree Blight");
-    const bark = K.mat(0x36261c, { rough: 0.95 });
-    const rot = K.mat(0x5a1814, { emissive: 0x440808, emissiveIntensity: 0.55 });
-    const branchM = K.mat(0x281c14, { rough: 0.95 });
-    K.add(rig.body, K.G.cyl(0.45, 0.72, 2.5, 8), bark, [0, 1.5, 0]);
-    // Gaping trunk maw
-    const head = K.grp('head'); head.position.set(0, 1.65, 0.48);
-    K.add(head, K.G.box(0.55, 0.42, 0.22), rot, [0, 0, 0]);
-    K.add(head, K.G.sphere(0.09, 7, 6), K.mat(0xff3818, { emissive: 0xff2200, emissiveIntensity: 1.0 }), [-0.20, 0.32, 0.04]);
-    K.add(head, K.G.sphere(0.09, 7, 6), K.mat(0xff3818, { emissive: 0xff2200, emissiveIntensity: 1.0 }), [0.20, 0.32, 0.04]);
-    const jaw = K.grp('jaw'); jaw.position.set(0, -0.18, 0.04);
-    K.add(jaw, K.G.box(0.48, 0.16, 0.24), bark, [0, -0.06, 0.06]);
+    const bark = K.mat(0x34241a, { rough: 0.90 });
+    const rot = K.mat(0x6e1410, { emissive: 0x550808, emissiveIntensity: 0.7 });
+    const branchM = K.mat(0x261a12, { rough: 0.92 });
+    const trunk = K.lathe([[0.78, 0], [0.58, 0.65], [0.46, 1.45], [0.54, 2.15], [0.42, 2.75]], 14, { pleats: 7, pleatAmp: 0.11 });
+    K.add(rig.body, trunk, bark);
+    const head = K.grp('head'); head.position.set(0, 1.65, 0.46);
+    K.add(head, K.G.sphere(0.32, 10, 8), rot, [0, 0, 0], null, [1.3, 0.85, 0.5]);
+    K.addDetailedEye(head, 0.095, K.mat(0xff3818, { emissive: 0xff2200, emissiveIntensity: 1.2 }), [-0.20, 0.34, 0.06], { noPupil: true });
+    K.addDetailedEye(head, 0.095, K.mat(0xff3818, { emissive: 0xff2200, emissiveIntensity: 1.2 }), [0.20, 0.34, 0.06], { noPupil: true });
+    const jaw = K.grp('jaw'); jaw.position.set(0, -0.20, 0.04);
+    K.add(jaw, K.G.craggyRock(0.28), bark, [0, -0.06, 0.08], null, [1.5, 0.45, 0.8]);
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
-    // Dead skeletal canopy branches
-    for (let i = 0; i < 7; i++) {
-      const ang = (i / 7) * Math.PI * 2;
-      K.add(rig.body, K.G.cone(0.11, 1.45, 5), branchM, [Math.cos(ang) * 0.45, 2.95, Math.sin(ang) * 0.45], [Math.sin(ang) * 0.7, 0, -Math.cos(ang) * 0.7]);
+    // Gnarled curved skeletal deadwood crown branches (taperTube!)
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const br = K.taperTube([
+        [Math.cos(ang) * 0.32, 2.48, Math.sin(ang) * 0.32],
+        [Math.cos(ang) * 0.72, 3.15, Math.sin(ang) * 0.72],
+        [Math.cos(ang + 0.35) * 1.15, 3.85 + (i % 2) * 0.45, Math.sin(ang + 0.35) * 1.15]
+      ], 0.12, 0.018, 7, 10);
+      K.add(rig.body, br, branchM);
     }
-    const aL = K.makeChain(4, 0.18, 0.05, 0.42, bark, { dir: [-0.8, 0.1, 0.45], name: 'leftArm' });
-    const aR = K.makeChain(4, 0.18, 0.05, 0.42, bark, { dir: [0.8, 0.1, 0.45], name: 'rightArm' });
+    const aL = K.makeChain(4, 0.18, 0.045, 0.44, bark, { dir: [-0.82, 0.12, 0.45], tip: 'spikes', tipMat: branchM, name: 'leftArm' });
+    const aR = K.makeChain(4, 0.18, 0.045, 0.44, bark, { dir: [0.82, 0.12, 0.45], tip: 'spikes', tipMat: branchM, name: 'rightArm' });
     aL.position.set(-0.55, 2.05, 0.1); aR.position.set(0.55, 2.05, 0.1);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
-    for (let i = 0; i < 4; i++) {
-      const ang = (i / 4) * Math.PI * 2 + 0.4;
-      const rt = K.makeLimb(1.05, 0.20, 0.10, bark, { end: 'claw', name: 'root_' + i });
-      rt.position.set(Math.cos(ang) * 0.45, 0.95, Math.sin(ang) * 0.45);
+    for (let i = 0; i < 5; i++) {
+      const ang = (i / 5) * Math.PI * 2 + 0.4;
+      const rt = K.makeLimb(1.05, 0.20, 0.09, bark, { end: 'claw', name: 'root_' + i });
+      rt.position.set(Math.cos(ang) * 0.50, 0.92, Math.sin(ang) * 0.50);
       rig.body.add(rt); rig.extraLegs.push(rt);
     }
     return K.finalize(rig, "Huge");

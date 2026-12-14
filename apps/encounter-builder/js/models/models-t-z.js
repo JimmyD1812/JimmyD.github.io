@@ -6,38 +6,35 @@
   'use strict';
   const M = global.MONSTER_MODELS = global.MONSTER_MODELS || {};
 
-  // 357: Tarrasque — ICONIC GARGANTUAN CR 30 KAIJU: towering bipedal titan with armored spiked carapace shell, sweeping bull horns, huge fanged jaws & spiked tail!
+  // 357: Tarrasque — ICONIC GARGANTUAN CR 30 KAIJU: sculpted muscular dinosaur titan, ridged domed carapace, curved bull horns, colossal jaw & spiked mace tail!
   M["Tarrasque"] = (K) => {
     const rig = K.createRig("Tarrasque");
-    const hide = K.mat(0x52463a, { rough: 0.72 });
-    const shell = K.mat(0x3a322c, { rough: 0.55, metal: 0.25 });
-    const hornM = K.mat(0xd8ccb4, { rough: 0.35 });
-    const eyeM = K.mat(0xff4418, { emissive: 0xff2200, emissiveIntensity: 1.2 });
-    // Massive hunched dinosaur torso + colossal domed spiked carapace!
-    K.add(rig.body, K.G.sphere(1.25, 14, 10), hide, [0, 1.85, 0], null, [1.15, 1.05, 1.48]);
-    K.add(rig.body, K.G.sphere(1.38, 14, 10), shell, [0, 2.38, -0.35], [-0.25, 0, 0], [1.12, 0.78, 1.38]);
-    for (let i = 0; i < 12; i++) {
-      const ang = (i / 12) * Math.PI * 2;
-      K.add(rig.body, K.G.cone(0.22, 0.85, 5), hornM, [Math.cos(ang) * 0.95, 2.82 + (i % 2) * 0.28, -0.35 + Math.sin(ang) * 1.1], [-0.25, 0, -Math.cos(ang) * 0.35]);
+    const hide = K.mat(0x52463a, { rough: 0.64, tex: 'scalesLarge' });
+    const limbHide = K.mat(0x52463a, { rough: 0.66, tex: 'scalesFine' });
+    const shell = K.mat(0x362e28, { rough: 0.46, metal: 0.30, tex: 'chitin' });
+    const hornM = K.mat(0xe0d4bc, { rough: 0.30, tex: 'bone' });
+    const eyeM = K.mat(0xff4418, { emissive: 0xff2200, emissiveIntensity: 1.3, tex: 'none' });
+    K.add(rig.body, K.G.torsoDragon(), hide, [0, 1.90, 0], [Math.PI / 2 - 0.18, 0, 0], [1.82, 1.82, 1.62]);
+    K.add(rig.body, K.G.domedShell(1.40), shell, [0, 2.40, -0.32], [-0.25, 0, 0], [1.14, 0.78, 1.40]);
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2;
+      K.addCurvedHorn(rig.body, 'swept', 0.56, 0.14, hornM, [Math.cos(ang) * 0.84, 2.62 + (i % 2) * 0.20, -0.35 + Math.sin(ang) * 1.02], Math.cos(ang) >= 0 ? 1 : -1);
     }
-    // Enormous muscular hind legs + clawed forelimbs
-    const lL = K.makeLimb(1.55, 0.42, 0.28, hide, { end: 'claw', clawMat: hornM, bendAngle: 0.28, name: 'leftLeg' });
-    const lR = K.makeLimb(1.55, 0.42, 0.28, hide, { end: 'claw', clawMat: hornM, bendAngle: 0.28, name: 'rightLeg' });
-    lL.position.set(-0.95, 1.45, -0.25); lR.position.set(0.95, 1.45, -0.25);
+    const lL = K.makeLimb(1.58, 0.42, 0.26, limbHide, { smoothLeg: true, haunch: true, end: 'claw', clawMat: hornM, bendZ: -0.18, name: 'leftLeg' });
+    const lR = K.makeLimb(1.58, 0.42, 0.26, limbHide, { smoothLeg: true, haunch: true, end: 'claw', clawMat: hornM, bendZ: -0.18, name: 'rightLeg' });
+    lL.position.set(-0.94, 1.48, -0.25); lR.position.set(0.94, 1.48, -0.25);
     rig.body.add(lL, lR); rig.leftLeg = lL; rig.rightLeg = lR;
-    const aL = K.makeLimb(1.28, 0.28, 0.18, hide, { end: 'claw', clawMat: hornM, name: 'leftArm' });
-    const aR = K.makeLimb(1.28, 0.28, 0.18, hide, { end: 'claw', clawMat: hornM, name: 'rightArm' });
-    aL.position.set(-1.12, 2.05, 0.95); aR.position.set(1.12, 2.05, 0.95);
-    aL.rotation.x = -0.55; aR.rotation.x = -0.55;
+    const aL = K.makeLimb(1.30, 0.27, 0.16, limbHide, { smoothLeg: true, end: 'claw', clawMat: hornM, restRot: [-0.25, 0, 0], name: 'leftArm' });
+    const aR = K.makeLimb(1.30, 0.27, 0.16, limbHide, { smoothLeg: true, end: 'claw', clawMat: hornM, restRot: [-0.25, 0, 0], name: 'rightArm' });
+    aL.position.set(-1.12, 2.08, 0.94); aR.position.set(1.12, 2.08, 0.94);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
-    // Giant horned kaiju head & snapping jaws
-    const neck = K.grp('neck'); neck.position.set(0, 2.25, 1.38);
-    const { head, jaw } = K.makeJawedHead({ scale: 1.42, skinMat: hide, accentMat: shell, eyeMat: eyeM, hornMat: hornM, hornStyle: 'bull', hornLen: 1.45, chinSpikes: true, snoutLen: 0.92, teeth: 5 });
-    head.position.set(0, 0.22, 0.45);
+    const neck = K.grp('neck'); neck.position.set(0, 2.28, 1.36);
+    // Proportioned cranial horns (scaled cleanly to the massive armored skull — NO oversized crescents!)
+    const { head, jaw } = K.makeJawedHead({ scale: 1.44, skinMat: limbHide, accentMat: shell, eyeMat: eyeM, hornMat: hornM, hornStyle: 'bull', hornLen: 0.84, chinSpikes: true, snoutLen: 0.94, teeth: 4 });
+    head.position.set(0, 0.22, 0.46);
     neck.add(head); rig.body.add(neck); rig.neck = neck; rig.head = head; rig.jaw = jaw;
-    // Huge spiked sweeping tail
-    const tail = K.makeChain(7, 0.56, 0.10, 0.62, hide, { dir: [0, -0.05, -1], spines: true, spineMat: hornM, tip: 'club', tipMat: shell, name: 'tail' });
-    tail.position.set(0, 1.55, -1.55); rig.body.add(tail); rig.tail = tail;
+    const tail = K.makeChain(6, 0.54, 0.10, 0.68, limbHide, { dir: [0, -0.05, -1], spines: true, spineMat: hornM, tip: 'club', tipMat: shell, name: 'tail' });
+    tail.position.set(0, 1.56, -1.56); rig.body.add(tail); rig.tail = tail;
     return K.finalize(rig, "Gargantuan");
   };
 
@@ -84,33 +81,89 @@
     pauldrons: true, bareArms: true, rightWeapon: "warhammer", leftWeapon: "crossbow", width: 1.28, heightMul: 1.08
   });
 
-  // 362: Treant — ancient colossal bearded elder tree-shepherd with deep mossy bark, massive gnarled branch-arms & leafy crown!
+  // 362: Treant — REBUILT ancient menacing oak shepherd: deeply furrowed twisted bark trunk, gnarled splayed root-feet, carved glowing trunk face with brow/jaw, twisted branch arms with twig fingers & windswept jagged boughs (NO broccoli balls!)
   M["Treant"] = (K) => {
     const rig = K.createRig("Treant");
-    const bark = K.mat(0x46321e, { rough: 0.95 });
-    const moss = K.mat(0x3a6428, { rough: 0.9 });
-    const leaf = K.mat(0x4e7c30, { rough: 0.86 });
-    const eyeM = K.mat(0xaaff55, { emissive: 0x66dd22, emissiveIntensity: 0.95 });
-    K.add(rig.body, K.G.cyl(0.58, 0.82, 2.8, 10), bark, [0, 1.72, 0]);
-    const head = K.grp('head'); head.position.set(0, 2.25, 0.58);
-    K.add(head, K.G.sphere(0.11, 7, 6), eyeM, [-0.22, 0.18, 0]);
-    K.add(head, K.G.sphere(0.11, 7, 6), eyeM, [0.22, 0.18, 0]);
-    // Hanging mossy treant beard
-    K.add(head, K.G.cone(0.45, 0.95, 7), moss, [0, -0.52, 0.08], [Math.PI, 0, 0]);
-    const jaw = K.grp('jaw'); jaw.position.set(0, -0.14, 0);
-    K.add(jaw, K.G.box(0.42, 0.16, 0.22), bark, [0, -0.05, 0]);
+    const bark = K.mat(0x46301c, { rough: 0.94, tex: 'wood', bumpScale: 0.045 });
+    const darkBark = K.mat(0x2d1e12, { rough: 0.96, tex: 'wood', bumpScale: 0.04 });
+    const moss = K.mat(0x2f5a22, { rough: 0.88, tex: 'fur' });
+    const leaf = K.mat(0x4a762c, { rough: 0.84, tex: 'feathers' });
+    const eyeM = K.mat(0xaaff44, { emissive: 0x66dd11, emissiveIntensity: 1.15, tex: 'none' });
+
+    // Deeply furrowed twisted ancient oak trunk
+    const trunk = K.paintVerts(K.lathe([
+      [0.82, 0.55], [0.68, 1.20], [0.58, 1.90], [0.76, 2.68], [0.62, 3.18], [0.34, 3.45]
+    ], 12, { pleats: 9, pleatAmp: 0.16 }), { top: 0xffffff, bot: 0x6e5e52, inPlace: true });
+    K.add(rig.body, trunk, bark);
+    // Asymmetric knotty shoulder burl & spreading upper boughs
+    const boughSpecs = [
+      [[0.20, 2.95, 0], [0.85, 3.55, -0.25], [1.45, 4.10, -0.45]],
+      [[-0.20, 3.00, 0], [-0.92, 3.62, 0.18], [-1.52, 4.02, 0.35]],
+      [[0, 3.12, -0.10], [0.18, 3.85, -0.58], [0.42, 4.42, -0.88]],
+      [[-0.12, 3.05, 0.12], [-0.42, 3.78, 0.52], [-0.68, 4.25, 0.72]]
+    ];
+    boughSpecs.forEach((pts, idx) => {
+      K.add(rig.body, K.taperTube(pts, 0.24, 0.05, 6, 7), idx % 2 ? darkBark : bark);
+      const tip = pts[2];
+      // Jagged windswept leaf sprays perched along the tips of real branches (not round broccoli!)
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2 + idx;
+        K.add(rig.body, K.G.featherBlade(), k % 2 ? leaf : moss,
+          [tip[0] + Math.cos(a) * 0.25, tip[1] - 0.12, tip[2] + Math.sin(a) * 0.25],
+          [0.35, a, 0.55], [0.95, 0.92, 0.65]);
+      }
+    });
+
+    // Deep-carved menacing face embedded in the upper trunk with overhanging gnarled bark brows & roaring jaw!
+    const head = K.grp('head'); head.position.set(0, 2.34, 0.56);
+    K.addBrowRidge(head, { scale: 1.55, mat: darkBark, xInner: 0.05, xMid: 0.18, xOut: 0.28, yInner: 0.14, yPeak: 0.22, yBack: 0.15, zFront: 0.20, zMid: 0.14, zBack: -0.08, rStart: 0.06, rEnd: 0.03 });
+    K.addDetailedEye(head, 0.11, eyeM, [-0.24, 0.14, 0.10], { noPupil: true, socketMat: darkBark, lean: true });
+    K.addDetailedEye(head, 0.11, eyeM, [0.24, 0.14, 0.10], { noPupil: true, socketMat: darkBark, lean: true });
+    // Gnarled wooden nose ridge
+    K.add(head, K.taperTube([[0, 0.14, 0.10], [0, -0.02, 0.24], [0, -0.10, 0.18]], 0.085, 0.04, 5, 5), darkBark);
+    const jaw = K.grp('jaw'); jaw.position.set(0, -0.18, 0.04);
+    K.add(jaw, K.G.craggyRock(0.24), darkBark, [0, -0.06, 0.06], null, [1.65, 0.58, 0.78]);
+    // Hanging mossy root-beard
+    for (let i = -2; i <= 2; i++) {
+      K.add(jaw, K.G.featherBlade(), moss, [i * 0.11, -0.12, 0.12], [0.18, i * 0.1, Math.PI], [0.42, 0.72 - Math.abs(i) * 0.10, 0.35]);
+    }
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
-    const aL = K.makeLimb(1.75, 0.24, 0.12, bark, { end: 'claw', name: 'leftArm' });
-    const aR = K.makeLimb(1.75, 0.24, 0.12, bark, { end: 'claw', name: 'rightArm' });
-    aL.position.set(-0.72, 2.45, 0); aR.position.set(0.72, 2.45, 0);
-    aL.rotation.z = 0.55; aR.rotation.z = -0.55;
+
+    // Twisted gnarled branch arms splitting into splayed clutching twig fingers!
+    const buildBranchArm = (side, name) => {
+      const arm = K.grp(name);
+      const pose = K.grp('arm_pose');
+      pose.rotation.set(0.10, 0, -side * 0.42);
+      arm.add(pose);
+      K.add(pose, K.taperTube([[0, 0, 0], [side * 0.18, -0.78, 0.18], [side * 0.06, -1.58, 0.42]], 0.24, 0.10, 6, 8), bark);
+      // 4 splayed gnarled twig-fingers at wrist!
+      for (let f = 0; f < 4; f++) {
+        const ang = (f - 1.5) * 0.42;
+        K.add(pose, K.taperTube([
+          [side * 0.06, -1.56, 0.40],
+          [side * 0.06 + Math.sin(ang) * 0.24, -1.86, 0.56 + Math.cos(ang) * 0.16],
+          [side * 0.06 + Math.sin(ang) * 0.34, -2.08, 0.74 + Math.cos(ang) * 0.24]
+        ], 0.048, 0.012, 5, 5), darkBark);
+      }
+      // Moss tuft on elbow
+      K.add(pose, K.G.featherBlade(), moss, [side * 0.24, -0.74, 0.16], [0.3, side * 0.4, Math.PI], [0.55, 0.58, 0.4]);
+      return arm;
+    };
+    const aL = buildBranchArm(-1, 'leftArm'); aL.position.set(-0.74, 2.52, 0.04);
+    const aR = buildBranchArm(1, 'rightArm');  aR.position.set(0.74, 2.52, 0.04);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
-    const lL = K.makeLimb(1.15, 0.28, 0.20, bark, { end: 'claw', name: 'leftLeg' });
-    const lR = K.makeLimb(1.15, 0.28, 0.20, bark, { end: 'claw', name: 'rightLeg' });
-    lL.position.set(-0.46, 1.12, 0); lR.position.set(0.46, 1.12, 0);
+
+    // Heavy splayed gnarled root-legs gripping the earth!
+    const buildRootLeg = (side, name) => {
+      const lg = K.grp(name);
+      K.add(lg, K.taperTube([[0, 0, 0], [side * 0.18, -0.58, 0.12], [side * 0.36, -1.06, 0.44]], 0.28, 0.09, 6, 7), bark);
+      K.add(lg, K.taperTube([[side * 0.10, -0.42, 0.04], [side * 0.44, -0.88, -0.14], [side * 0.68, -1.08, -0.34]], 0.18, 0.05, 5, 6), darkBark);
+      K.add(lg, K.taperTube([[side * 0.04, -0.52, 0.14], [side * 0.08, -0.96, 0.52], [side * 0.04, -1.08, 0.78]], 0.16, 0.04, 5, 6), darkBark);
+      return lg;
+    };
+    const lL = buildRootLeg(-1, 'leftLeg'); lL.position.set(-0.42, 1.08, 0);
+    const lR = buildRootLeg(1, 'rightLeg');  lR.position.set(0.42, 1.08, 0);
     rig.body.add(lL, lR); rig.leftLeg = lL; rig.rightLeg = lR;
-    const crown = [[0, 3.6, 0, 1.15], [-0.95, 3.25, 0.2, 0.85], [0.95, 3.3, -0.15, 0.88], [0, 3.95, -0.35, 0.80], [-0.45, 3.4, -0.7, 0.72]];
-    crown.forEach(([x, y, z, r], i) => K.add(rig.body, K.G.dod(r, 1), i % 2 === 0 ? moss : leaf, [x, y, z]));
     return K.finalize(rig, "Huge");
   };
 
@@ -250,25 +303,85 @@
     rightWeapon: "greatsword", weaponColor: 0xdce6f2, leftWeapon: "shield", leftWeaponColor: 0x8a1c22, width: 1.18, heightMul: 1.10
   });
 
-  // 378: Water Elemental — surging translucent crashing ocean-wave colossus with foaming crest shoulders & liquid fists!
+  // 378: Water Elemental — REBUILT SURGING OCEAN WAVE COLOSSUS: crashing wave-crest arms with sea-foam caps, flowing undulating liquid skirt mapped to rig.tail & rig.tentacles, swirling foam vortex & live wave ripple!
   M["Water Elemental"] = (K) => {
     const rig = K.createRig("Water Elemental");
-    const water = K.mat(0x2884b8, { rough: 0.12, metal: 0.15, transparent: true, opacity: 0.72, emissive: 0x104468, emissiveIntensity: 0.35 });
-    const foam = K.mat(0xd8f4ff, { rough: 0.25, transparent: true, opacity: 0.85, emissive: 0x66bbdd, emissiveIntensity: 0.45 });
-    const eyeM = K.mat(0xaaffff, { emissive: 0x66eeff, emissiveIntensity: 1.1 });
-    K.add(rig.body, K.G.cyl(0.65, 1.05, 1.85, 12), water, [0, 0.95, 0]);
-    K.add(rig.body, K.G.torus(0.98, 0.18, 8, 18), foam, [0, 0.18, 0], [Math.PI / 2, 0, 0]);
-    K.add(rig.body, K.G.sphere(0.75, 12, 9), water, [0, 1.75, 0.08]);
-    const head = K.grp('head'); head.position.set(0, 2.35, 0.22);
-    K.add(head, K.G.sphere(0.38, 10, 8), water, [0, 0, 0]);
-    K.add(head, K.G.cone(0.36, 0.65, 7), foam, [0, 0.42, -0.10], [-0.45, 0, 0]);
-    K.add(head, K.G.sphere(0.08, 7, 5), eyeM, [-0.14, 0.06, 0.32]);
-    K.add(head, K.G.sphere(0.08, 7, 5), eyeM, [0.14, 0.06, 0.32]);
+    const water = K.mat(0x1c7cb8, { rough: 0.08, metal: 0.22, transparent: true, opacity: 0.78, emissive: 0x0c446c, emissiveIntensity: 0.42, tex: 'none' });
+    const deepWater = K.mat(0x105488, { rough: 0.12, metal: 0.18, transparent: true, opacity: 0.88, emissive: 0x083052, emissiveIntensity: 0.35, tex: 'none' });
+    const foam = K.mat(0xe4f8ff, { rough: 0.20, transparent: true, opacity: 0.86, emissive: 0x77ddff, emissiveIntensity: 0.56, tex: 'none' });
+    foam.depthWrite = false;
+    const eyeM = K.mat(0xb8ffff, { emissive: 0x66eeff, emissiveIntensity: 1.35, tex: 'none' });
+
+    // Smooth continuous arching surging wave torso (dense vertical profile eliminates horizontal refraction seam!)
+    const waveBody = K.lathe([
+      [0.98, 0.08], [0.84, 0.36], [0.70, 0.68], [0.60, 1.02],
+      [0.64, 1.36], [0.73, 1.68], [0.68, 1.96], [0.46, 2.18], [0.01, 2.30]
+    ], 14, { pleats: 6, pleatAmp: 0.08, bendZ: 0.16 });
+    K.add(rig.body, waveBody, water);
+
+    // Swirling churning foam collar & rising ocean spiral ribbons around the base (animated in onUpdate!)
+    const foamCollar = K.grp('waterFoamRing'); foamCollar.position.set(0, 0.16, 0);
+    K.add(foamCollar, K.G.torus(0.98, 0.16, 6, 16), foam, [0, 0, 0], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI * 2;
+      K.add(foamCollar, K.taperTube([
+        [Math.cos(ang) * 0.88, 0.04, Math.sin(ang) * 0.88],
+        [Math.cos(ang + 1.0) * 0.78, 0.98, Math.sin(ang + 1.0) * 0.78],
+        [Math.cos(ang + 2.0) * 0.62, 1.78, Math.sin(ang + 2.0) * 0.62]
+      ], 0.12, 0.025, 5, 9), foam);
+    }
+    rig.body.add(foamCollar); rig.animatedParts.push(foamCollar);
+
+    // Flowing undulating liquid wave-skirt mapped to rig.tentacles (6 curling foaming surge-fronds around the base!)
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2 + 0.3;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const frond = K.makeCurvedTentacle([
+        [0, 0, 0],
+        [ca * 0.42, -0.14, sa * 0.42],
+        [ca * 0.82, -0.34, sa * 0.82],
+        [ca * 1.06, -0.22, sa * 1.06]
+      ], 0.19, 0.045, i % 2 === 0 ? deepWater : water, { tip: 'fin', tipMat: foam, name: 'waveSkirt_' + i });
+      frond.position.set(ca * 0.56, 0.48, sa * 0.56);
+      rig.body.add(frond); rig.tentacles.push(frond);
+    }
+
+    // Surging trailing back-wave mapped to rig.tail (continuous rhythmic undulation in idle!)
+    const wakeTail = K.makeChain(4, 0.36, 0.08, 0.36, deepWater, { dir: [0, -0.16, -1], spines: true, spineMat: foam, tip: 'fin', tipMat: foam, name: 'tail' });
+    wakeTail.position.set(0, 0.56, -0.52);
+    rig.body.add(wakeTail); rig.tail = wakeTail;
+
+    // Curling foam-crested ocean visage
+    const head = K.grp('head'); head.position.set(0, 2.38, 0.24);
+    K.add(head, K.sculptedSphere(0.38, 10, 8, 'organic', 0.12), water, [0, 0, 0]);
+    for (let i = -1; i <= 1; i++) {
+      K.add(head, K.G.featherBlade(), foam, [i * 0.16, 0.32, -0.06], [-0.55, Math.PI / 2, i * 0.22], [0.52, 0.78 - Math.abs(i) * 0.14, 0.45]);
+    }
+    K.addDetailedEye(head, 0.088, eyeM, [-0.15, 0.06, 0.30], { noPupil: true, noSocket: true, lean: true });
+    K.addDetailedEye(head, 0.088, eyeM, [0.15, 0.06, 0.30], { noPupil: true, noSocket: true, lean: true });
     rig.body.add(head); rig.head = head;
-    const aL = K.makeChain(4, 0.24, 0.10, 0.34, water, { dir: [-0.75, -0.15, 0.55], tip: 'fin', tipMat: foam, name: 'leftArm' });
-    const aR = K.makeChain(4, 0.24, 0.10, 0.34, water, { dir: [0.75, -0.15, 0.55], tip: 'fin', tipMat: foam, name: 'rightArm' });
-    aL.position.set(-0.68, 1.85, 0.08); aR.position.set(0.68, 1.85, 0.08);
+
+    // Crashing curling wave-crest arms capped with bright white sea-foam (rig.leftArm / rig.rightArm!)
+    const buildWaveArm = (side, name) => {
+      const a = K.makeCurvedTentacle([
+        [0, 0, 0], [side * 0.46, 0.14, 0.22], [side * 0.92, -0.06, 0.58], [side * 1.12, -0.34, 0.88]
+      ], 0.26, 0.09, water, { rings: 3, name });
+      // White sea-foam crest curling over the top of each crashing wave arm!
+      K.add(a, K.taperTube([[side * 0.24, 0.22, 0.14], [side * 0.76, 0.14, 0.48], [side * 1.16, -0.18, 0.92]], 0.13, 0.03, 5, 7), foam);
+      K.add(a, K.G.featherBlade(), foam, [side * 1.12, -0.26, 0.88], [0.6, side * 0.4, 0], [0.55, 0.72, 0.45]);
+      return a;
+    };
+    const aL = buildWaveArm(-1, 'leftArm'); aL.position.set(-0.66, 1.84, 0.08);
+    const aR = buildWaveArm(1, 'rightArm');  aR.position.set(0.66, 1.84, 0.08);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
+
+    // Live swirling foam currents + gentle rhythmic wave undulation!
+    rig.onUpdate = (t) => {
+      foamCollar.rotation.y = t * 1.75;
+      foamCollar.position.y = 0.16 + Math.sin(t * 3.2) * 0.07;
+      foamCollar.scale.set(1.0 + Math.sin(t * 2.8) * 0.06, 1.0 + Math.cos(t * 3.4) * 0.08, 1.0 + Math.sin(t * 2.8) * 0.06);
+      foam.emissiveIntensity = 0.52 + Math.sin(t * 4.5) * 0.16;
+    };
     return K.finalize(rig, "Large");
   };
 
@@ -358,13 +471,20 @@
     const halo = K.mat(0x44ffcc, { emissive: 0x22ddaa, emissiveIntensity: 1.0, transparent: true, opacity: 0.42 });
     rig.floating = true; rig.flyHeight = 0.88;
     K.add(rig.body, K.G.sphere(0.32, 12, 9), core, [0, 0.55, 0]);
-    K.add(rig.body, K.G.sphere(0.55, 12, 9), halo, [0, 0.55, 0]);
+    const haloGrp = K.grp('wispHalo'); haloGrp.position.set(0, 0.55, 0);
+    K.add(haloGrp, K.G.sphere(0.55, 10, 8), halo, [0, 0, 0]);
+    rig.body.add(haloGrp); rig.animatedParts.push(haloGrp);
     for (let i = 0; i < 4; i++) {
       const ang = (i / 4) * Math.PI * 2;
-      const w = K.makeChain(3, 0.08, 0.015, 0.18, halo, { dir: [Math.cos(ang) * 0.25, -0.85, Math.sin(ang) * 0.25], name: 'wispTail_' + i });
+      const w = K.makeCurvedTentacle([[0, 0, 0], [Math.cos(ang) * 0.14, -0.26, Math.sin(ang) * 0.14], [Math.cos(ang + 0.5) * 0.20, -0.58, Math.sin(ang + 0.5) * 0.20]], 0.075, 0.015, halo, { name: 'wispTail_' + i });
       w.position.set(Math.cos(ang) * 0.20, 0.42, Math.sin(ang) * 0.20);
       rig.body.add(w); rig.tentacles.push(w);
     }
+    rig.onUpdate = (t) => {
+      const p = 0.92 + Math.sin(t * 5.2) * 0.14;
+      haloGrp.scale.setScalar(p);
+      core.emissiveIntensity = 1.45 + Math.sin(t * 7.5) * 0.35;
+    };
     rig.head = rig.body;
     return K.finalize(rig, "Tiny");
   };
@@ -405,34 +525,71 @@
     hornStyle: "swept", hornLen: 0.92, wingMul: 1.18, tailMul: 1.28, tailTip: "stinger"
   });
 
-  // 396: Xorn — ICONIC tri-symmetrical rocky subterranean earth elemental with THREE arms, THREE legs, THREE eyes & top gaping mouth!
+  // 396: Xorn — REBUILT ICONIC tri-symmetrical rocky earth elemental FACING +Z CAMERA: central rocky eye + flanking side eyes, 3 muscular clawed stone arms, 3 stubby legs & gaping toothed vertical maw crowning the top!
   M["Xorn"] = (K) => {
     const rig = K.createRig("Xorn");
-    const stone = K.mat(0x7c6e58, { rough: 0.92 });
-    const crust = K.mat(0x5c5040, { rough: 0.95 });
-    const eyeM = K.mat(0xffcc22, { emissive: 0xdd8800, emissiveIntensity: 0.95 });
-    const toothM = K.mat(0xe6dcc4, { rough: 0.4 });
-    // Squat barrel torso with top vertical maw
-    K.add(rig.body, K.G.cyl(0.68, 0.78, 1.05, 9), stone, [0, 0.92, 0]);
-    const head = K.grp('head'); head.position.set(0, 1.48, 0);
-    K.add(head, K.G.torus(0.45, 0.12, 6, 12), crust, [0, 0, 0], [Math.PI / 2, 0, 0]);
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * Math.PI * 2;
-      K.add(head, K.G.cone(0.08, 0.24, 4), toothM, [Math.cos(ang) * 0.36, 0.14, Math.sin(ang) * 0.36]);
-    }
-    rig.body.add(head); rig.head = head; rig.jaw = head;
-    // Exact 3-fold symmetry: 3 eyes, 3 arms, 3 legs!
+    const stone = K.mat(0x7c6d56, { rough: 0.94, tex: 'stone', flat: true });
+    const crust = K.mat(0x4e4334, { rough: 0.95, tex: 'stone', flat: true });
+    const gullet = K.mat(0x180a0c, { rough: 0.72, tex: 'none' });
+    const eyeM = K.mat(0xffbb18, { emissive: 0xdd7700, emissiveIntensity: 1.05, tex: 'none' });
+    const toothM = K.mat(0xe6dcc4, { rough: 0.32, tex: 'bone' });
+
+    // Squat craggy faceted granite boulder torso with rocky rib plates
+    const barrel = K.lathe([[0.64, 0.34], [0.80, 0.68], [0.84, 1.08], [0.72, 1.46], [0.46, 1.56]], 9, { pleats: 3, pleatAmp: 0.08 });
+    K.add(rig.body, barrel, stone);
     for (let i = 0; i < 3; i++) {
-      const ang = (i / 3) * Math.PI * 2 + Math.PI / 6;
-      K.add(rig.body, K.G.sphere(0.14, 8, 6), eyeM, [Math.cos(ang) * 0.72, 1.12, Math.sin(ang) * 0.72]);
-      const arm = K.makeLimb(0.88, 0.15, 0.11, stone, { end: 'claw', clawMat: crust, name: 'xArm_' + i });
-      arm.position.set(Math.cos(ang) * 0.70, 1.25, Math.sin(ang) * 0.70);
-      arm.rotation.set(Math.sin(ang) * 0.45, 0, -Math.cos(ang) * 0.45);
-      rig.body.add(arm); rig.extraArms.push(arm);
-      const leg = K.makeLimb(0.58, 0.18, 0.14, crust, { end: 'claw', name: 'xLeg_' + i });
-      leg.position.set(Math.cos(ang) * 0.56, 0.52, Math.sin(ang) * 0.56);
-      rig.body.add(leg); rig.extraLegs.push(leg);
+      const ang = (i / 3) * Math.PI * 2;
+      K.add(rig.body, K.G.craggyRock(0.32), crust, [Math.sin(ang) * 0.68, 0.78, Math.cos(ang) * 0.68], [0.2, ang, 0], [1.1, 0.75, 0.65]);
     }
+
+    // Iconic gaping toothed TOP MAW tilted 14 deg toward +Z so teeth & dark gullet read unmistakably from front & 3/4!
+    const head = K.grp('head'); head.position.set(0, 1.52, 0.02);
+    const mawPose = K.grp('mawPose'); mawPose.rotation.x = 0.24; head.add(mawPose);
+    K.add(mawPose, K.G.torus(0.46, 0.13, 6, 12), crust, [0, 0, 0], [Math.PI / 2, 0, 0]);
+    K.add(mawPose, K.G.cyl(0.40, 0.32, 0.22, 10), gullet, [0, -0.04, 0]);
+    for (let i = 0; i < 9; i++) {
+      const ang = (i / 9) * Math.PI * 2;
+      // Sharp rocky teeth angled inward around the circular top maw!
+      K.add(mawPose, K.G.cone(0.068, 0.28, 4), toothM,
+        [Math.sin(ang) * 0.37, 0.14, Math.cos(ang) * 0.37],
+        [-Math.cos(ang) * 0.32, 0, Math.sin(ang) * 0.32]);
+    }
+    rig.body.add(head); rig.head = head;
+
+    // Exact 3-fold symmetry oriented squarely to +Z camera:
+    // Eye 0 at 0 deg (+Z front center!), Eyes 1 & 2 at +/-120 deg; each recessed under a craggy stone brow!
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI * 2; // 0 = +Z front!
+      const sx = Math.sin(ang), sz = Math.cos(ang);
+      K.addDetailedEye(rig.body, 0.135, eyeM, [sx * 0.76, 1.12, sz * 0.76], {
+        slit: true, rotY: ang, hoodMat: crust, socketMat: crust
+      });
+      // Sculpted rocky stone brow ridge over each eye
+      K.add(rig.body, K.G.box(0.36, 0.08, 0.14), crust, [sx * 0.78, 1.25, sz * 0.78], [0.15, ang, 0]);
+      // 3 stubby clawed granite legs spaced cleanly at 0 deg & +/-120 deg
+      const leg = K.makeLimb(0.56, 0.20, 0.15, crust, { end: 'claw', clawMat: stone, name: 'xLeg_' + i });
+      leg.position.set(sx * 0.56, 0.54, sz * 0.56);
+      leg.rotation.y = ang;
+      rig.body.add(leg);
+      if (i === 1) rig.leftLeg = leg; else if (i === 2) rig.rightLeg = leg; else rig.extraLegs.push(leg);
+    }
+
+    // 3 muscular clawed stone arms staggered between the eyes: front-left (-60 deg), front-right (+60 deg) & rear (180 deg)!
+    const armAngles = [-Math.PI / 3, Math.PI / 3, Math.PI];
+    armAngles.forEach((ang, idx) => {
+      const sx = Math.sin(ang), sz = Math.cos(ang);
+      const arm = K.makeLimb(0.96, 0.18, 0.13, stone, {
+        end: 'claw', clawMat: crust,
+        restRot: [0.18, ang, idx === 0 ? 0.34 : (idx === 1 ? -0.34 : 0)],
+        name: idx === 0 ? 'leftArm' : (idx === 1 ? 'rightArm' : 'xArm_back')
+      });
+      arm.position.set(sx * 0.74, 1.24, sz * 0.74);
+      K.add(arm.userData.poseGroup, K.G.craggyRock(0.22), crust, [0, 0.06, 0]);
+      rig.body.add(arm);
+      if (idx === 0) rig.leftArm = arm;
+      else if (idx === 1) rig.rightArm = arm;
+      else rig.extraArms.push(arm);
+    });
     return K.finalize(rig, "Medium");
   };
 
@@ -536,37 +693,35 @@
     }
   });
 
-  // 407: Beholder Zombie — decaying gray-violet rotting beholder orb with slumped crooked eyestalks & one hanging eyeball!
+  // 407: Beholder Zombie — sculpted decaying gray-violet rotting beholder orb with anchored wound socket, proud cataract eye & drooping curved eyestalks
   M["Beholder Zombie"] = (K) => {
     const rig = K.createRig("Beholder Zombie");
-    const rot = K.mat(0x5e5864, { rough: 0.85 });
-    const wound = K.mat(0x521c24, { rough: 0.65 });
-    const bone = K.mat(0xd4cab2, { rough: 0.6 });
-    const milky = K.mat(0xc8d8b8, { emissive: 0x557744, emissiveIntensity: 0.65 });
-    rig.floating = true; rig.flyHeight = 0.68;
-    K.add(rig.body, K.G.ico(0.86, 2), rot, [0, 0.94, 0], [0, 0, 0.14]);
-    K.add(rig.body, K.G.sphere(0.38, 10, 8), wound, [-0.52, 1.12, 0.42]);
-    // Milky cataract central undead eye
-    const head = K.grp('head'); head.position.set(0, 0.98, 0.72);
-    K.add(head, K.G.sphere(0.34, 12, 8), milky, [0, 0, 0]);
-    K.add(head, K.G.sphere(0.14, 8, 6), K.mat(0x3a4a38), [0, 0, 0.24]);
+    const rot = K.mat(0x5c5664, { rough: 0.80, tex: 'hide' });
+    const wound = K.mat(0x561a24, { rough: 0.42, tex: 'hide' });
+    const bone = K.mat(0xd8ceb4, { rough: 0.52, tex: 'bone' });
+    const milky = K.mat(0xc8dca8, { emissive: 0x558844, emissiveIntensity: 0.72, rough: 0.14, tex: 'none' });
+    rig.floating = true; rig.flyHeight = 0.70;
+    K.add(rig.body, K.sculptedSphere(0.88, 12, 9, 'craggy', 0.09), rot, [0, 0.94, 0], [0, 0, 0.14]);
+    K.add(rig.body, K.G.craggyRock(0.40), wound, [-0.52, 1.12, 0.42]);
+    // Anchored ragged orbital socket on rig.body so rotating eye never clips!
+    K.add(rig.body, K.G.torus(0.37, 0.095, 6, 14), wound, [0, 0.98, 0.78]);
+    const head = K.grp('head'); head.position.set(0, 0.98, 0.84);
+    K.addDetailedEye(head, 0.33, milky, [0, 0, 0], { scleraMat: bone, noSocket: true, slit: true });
     rig.body.add(head); rig.head = head;
     const jaw = K.grp('jaw'); jaw.position.set(0, 0.48, 0.56);
-    K.add(jaw, K.G.box(0.80, 0.18, 0.40), rot, [0, -0.08, 0.14], [0, 0, -0.1]);
-    for (let i = -3; i <= 3; i++) {
-      K.add(rig.body, K.G.cone(0.05, 0.18, 4), bone, [i * 0.12, 0.54, 0.82], [Math.PI, 0, 0]);
-    }
+    K.add(jaw, K.G.torus(0.36, 0.09, 6, 12, Math.PI), rot, [0, -0.06, 0.12], [Math.PI / 2, 0, Math.PI - 0.12]);
+    K.addToothRow(rig.body, { upper: true, mode: 'arch', count: 7, width: 0.68, zFront: 0.86, zCurve: 0.12, gumY: 0.60, len: 0.20, radius: 0.046, toothMat: bone });
+    K.addToothRow(jaw, { upper: false, mode: 'arch', count: 5, interlock: true, width: 0.60, zFront: 0.26, zCurve: 0.10, gumY: 0.02, len: 0.17, radius: 0.042, toothMat: bone });
     rig.body.add(jaw); rig.jaw = jaw;
-    // 8 drooping asymmetrical undead eyestalks (some slumped/broken!)
     for (let i = 0; i < 8; i++) {
       const ang = (i / 8) * Math.PI * 2;
-      const droop = i % 3 === 0 ? -0.35 : 0.42;
-      const es = K.makeChain(4, 0.07, 0.035, 0.20, rot, {
-        dir: [Math.cos(ang) * 0.65, droop, Math.sin(ang) * 0.55],
-        tip: 'eye', tipMat: i % 2 === 0 ? milky : K.mat(0x88ff44, { emissive: 0x55cc22, emissiveIntensity: 0.85 }),
-        eyeWhiteMat: bone, name: 'bzEye_' + i
-      });
-      es.position.set(Math.cos(ang) * 0.56, 1.45, Math.sin(ang) * 0.48);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const droop = i % 3 === 0 ? -0.35 : 0.44;
+      const es = K.grp('bzEye_' + i);
+      es.position.set(ca * 0.54, 1.45, sa * 0.46);
+      const pts = [[0, -0.05, 0], [ca * 0.30, 0.30 + droop * 0.3, sa * 0.24], [ca * 0.62, 0.22 + droop * 0.65, sa * 0.52]];
+      K.add(es, K.taperTube(pts, 0.072, 0.036, 6, 7, { rings: 3, ringAmp: 0.08 }), rot);
+      K.addDetailedEye(es, 0.09, i % 2 === 0 ? milky : K.mat(0x88ff44, { emissive: 0x55cc22, emissiveIntensity: 0.9, tex: 'none' }), pts[2], { scleraMat: bone, socketMat: wound, slit: true, lean: true });
       rig.body.add(es); rig.eyestalks.push(es);
     }
     return K.finalize(rig, "Large");

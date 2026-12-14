@@ -6,28 +6,58 @@
   'use strict';
   const M = global.MONSTER_MODELS = global.MONSTER_MODELS || {};
 
-  // 115: Earth Elemental — craggy boulder-slab colossus with glowing amber fissures & huge rocky fists
+  // 115: Earth Elemental — heavy craggy granite monolith colossus with swinging boulder arms/shoulders, rooted stone legs & pulsing molten-amber fissure seams!
   M["Earth Elemental"] = (K) => {
     const rig = K.createRig("Earth Elemental");
-    const rock = K.mat(0x6e6254, { rough: 0.96, metal: 0.05 });
-    const slate = K.mat(0x4c463e, { rough: 0.94 });
-    const vein = K.mat(0xe09c38, { emissive: 0xcc7718, emissiveIntensity: 0.85 });
-    K.add(rig.body, K.G.dod(0.88, 0), rock, [0, 1.48, 0], [0.2, 0.4, 0], [1.22, 1.08, 0.95]);
-    K.add(rig.body, K.G.ico(0.42, 0), slate, [-0.62, 1.85, 0.08]);
-    K.add(rig.body, K.G.ico(0.42, 0), slate, [0.62, 1.85, 0.08]);
-    const head = K.grp('head'); head.position.set(0, 2.25, 0.28);
-    K.add(head, K.G.dod(0.38, 0), rock, [0, 0, 0]);
-    K.add(head, K.G.oct(0.08, 0), vein, [-0.14, 0.06, 0.30]);
-    K.add(head, K.G.oct(0.08, 0), vein, [0.14, 0.06, 0.30]);
+    const rock = K.mat(0x6c6052, { rough: 0.94, metal: 0.06, tex: 'stone', flat: true });
+    const slate = K.mat(0x464038, { rough: 0.92, tex: 'stone', flat: true });
+    const vein = K.mat(0xff9a1e, { emissive: 0xee6608, emissiveIntensity: 1.05, flat: true, tex: 'none' });
+    // Heavy monolithic chest & waist boulders with prominent glowing cracked magma-crystal fissure seams!
+    K.add(rig.body, K.G.craggyRock(0.96), rock, [0, 1.48, 0], [0.18, 0.35, 0], [1.22, 1.12, 0.86]);
+    K.add(rig.body, K.G.craggyRock(0.68), slate, [0, 0.88, -0.04], [0, 0.5, 0], [1.14, 0.72, 0.84]);
+    // Prominent jagged glowing lava-fissure seams hugging the front chest, waist & back contour!
+    const chestCracks = [
+      [[-0.08, 1.98, 0.78], [0.12, 1.62, 0.90], [-0.06, 1.24, 0.84], [0.08, 0.86, 0.72]],
+      [[-0.68, 1.78, 0.64], [-0.32, 1.56, 0.86], [0.10, 1.60, 0.90]],
+      [[0.70, 1.76, 0.62], [0.34, 1.48, 0.86], [0.02, 1.38, 0.88]],
+      [[-0.56, 1.18, 0.68], [-0.22, 1.12, 0.82], [0.04, 1.22, 0.85]],
+      [[0.58, 1.14, 0.66], [0.26, 1.06, 0.80], [0.06, 0.94, 0.76]],
+      [[-0.24, 1.84, -0.74], [0.08, 1.46, -0.84], [-0.14, 1.04, -0.72]]
+    ];
+    chestCracks.forEach(pts => {
+      K.add(rig.body, K.taperTube(pts, 0.055, 0.024, 4, 7), vein);
+    });
+    // Glowing mineral core heart embedded in the central fissure
+    K.add(rig.body, K.G.oct(0.14, 0), vein, [0.06, 1.54, 0.88], [0.3, 0.4, 0.2], [1.1, 1.35, 0.6]);
+    const head = K.grp('head'); head.position.set(0, 2.26, 0.24);
+    K.add(head, K.G.craggyRock(0.42), rock, [0, 0, 0], null, [1.10, 0.95, 1.0]);
+    K.add(head, K.G.oct(0.092, 0), vein, [-0.16, 0.06, 0.36]);
+    K.add(head, K.G.oct(0.092, 0), vein, [0.16, 0.06, 0.36]);
     rig.body.add(head); rig.head = head;
-    const aL = K.makeLimb(1.35, 0.28, 0.32, slate, { end: 'hand', name: 'leftArm' });
-    const aR = K.makeLimb(1.35, 0.28, 0.32, slate, { end: 'hand', name: 'rightArm' });
-    aL.position.set(-0.92, 1.82, 0.06); aR.position.set(0.92, 1.82, 0.06);
+
+    // Massive craggy rocky shoulders & heavy swinging boulder-fist arms (mapped cleanly to rig.leftArm / rig.rightArm!)
+    const buildRockArm = (side, name) => {
+      const a = K.makeLimb(1.42, 0.32, 0.36, slate, { end: 'claw', clawMat: rock, restRot: [0.12, 0, -side * 0.14], name });
+      // Craggy shoulder boulder + glowing shoulder seam + massive clenched stone fist on the swinging arm!
+      K.add(a.userData.poseGroup, K.G.craggyRock(0.46), rock, [side * 0.08, 0.12, 0.04], [0.3, side * 0.4, 0]);
+      K.add(a.userData.poseGroup, K.taperTube([[side * 0.12, 0.38, 0.34], [side * 0.26, 0.06, 0.36], [side * 0.18, -0.32, 0.26]], 0.042, 0.018, 4, 5), vein);
+      K.add(a.userData.poseGroup, K.G.craggyRock(0.42), rock, [0, -1.42, 0.08], [0.2, 0.5, 0], [1.1, 1.0, 1.15]);
+      K.add(a.userData.poseGroup, K.G.oct(0.11, 0), vein, [side * 0.24, -0.58, 0.22]);
+      return a;
+    };
+    const aL = buildRockArm(-1, 'leftArm'); aL.position.set(-0.98, 1.88, 0.06);
+    const aR = buildRockArm(1, 'rightArm');  aR.position.set(0.98, 1.88, 0.06);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
-    const lL = K.makeLimb(0.95, 0.28, 0.32, rock, { end: 'boot', name: 'leftLeg' });
-    const lR = K.makeLimb(0.95, 0.28, 0.32, rock, { end: 'boot', name: 'rightLeg' });
-    lL.position.set(-0.42, 0.92, 0); lR.position.set(0.42, 0.92, 0);
+
+    const lL = K.makeLimb(0.98, 0.30, 0.36, rock, { end: 'boot', clawMat: slate, name: 'leftLeg' });
+    const lR = K.makeLimb(0.98, 0.30, 0.36, rock, { end: 'boot', clawMat: slate, name: 'rightLeg' });
+    lL.position.set(-0.46, 0.96, 0); lR.position.set(0.46, 0.96, 0);
     rig.body.add(lL, lR); rig.leftLeg = lL; rig.rightLeg = lR;
+
+    // Weighty slow magma-seam pulse (keeps Earth heavy & grounded while still alive!)
+    rig.onUpdate = (t) => {
+      vein.emissiveIntensity = 0.95 + Math.sin(t * 2.1) * 0.32;
+    };
     return K.finalize(rig, "Large");
   };
 
@@ -50,8 +80,17 @@
     rig.floating = true; rig.flyHeight = 0.55;
     K.add(rig.body, K.G.ico(1.25, 1), basalt, [0, 2.0, 0]);
     K.add(rig.body, K.G.sphere(1.05, 12, 8), magma, [0, 2.0, 0]);
-    K.add(rig.body, K.G.torus(2.15, 0.14, 7, 24), storm, [0, 1.95, 0], [0.4, 0, 0.25]);
-    K.add(rig.body, K.G.torus(1.75, 0.10, 7, 24), ice, [0, 2.25, 0], [-0.45, 0.5, 0]);
+    const ring1 = K.grp('catRing1'); ring1.position.set(0, 1.95, 0);
+    K.add(ring1, K.G.torus(2.15, 0.14, 7, 22), storm, [0, 0, 0], [0.4, 0, 0.25]);
+    const ring2 = K.grp('catRing2'); ring2.position.set(0, 2.25, 0);
+    K.add(ring2, K.G.torus(1.75, 0.10, 7, 22), ice, [0, 0, 0], [-0.45, 0.5, 0]);
+    rig.body.add(ring1, ring2);
+    rig.animatedParts.push(ring1, ring2);
+    rig.onUpdate = (t) => {
+      ring1.rotation.y = t * 1.6;
+      ring2.rotation.y = -t * 2.1;
+      magma.emissiveIntensity = 1.05 + Math.sin(t * 5.2) * 0.28;
+    };
     for (let i = 0; i < 8; i++) {
       const ang = (i / 8) * Math.PI * 2;
       K.add(rig.body, K.G.cone(0.28, 1.1, 5), i % 2 === 0 ? ice : magma, [Math.cos(ang) * 1.15, 2.65, Math.sin(ang) * 1.15], [0, 0, -Math.cos(ang) * 0.65]);
@@ -98,17 +137,29 @@
     width: 0.96, heightMul: 1.08
   });
 
-  // 121: Ettercap — hunched bulbous spider-humanoid with venomous mandibles, web-spinneret abdomen & spider eyes
+  // 121: Ettercap — MENACE PASS: hunched predatory arachnid-humanoid with sunken 6-eye crimson cluster, glossy venomous chelicerae mandibles, hunched chitin ridge & web-spinneret abdomen!
   M["Ettercap"] = (K) => K.buildHumanoid({
-    name: "Ettercap", size: "Medium", skinColor: 0x5c445c, armorColor: 0x423044, clothColor: 0x2c2030,
-    accentColor: 0x883a52, eyeColor: 0xff3322, hunch: 0.36, bellyBulge: true, bareArms: true,
-    armEnd: "claw", footEnd: "claw", digitigrade: true, width: 1.10, heightMul: 0.96,
+    name: "Ettercap", size: "Medium", skinColor: 0x4e3c52, skinTex: "chitin", skinRough: 0.56,
+    armorColor: 0x36283a, armorTex: "chitin", clothColor: 0x241a28,
+    accentColor: 0x7c2a42, eyeColor: 0xff2218, predatorEyes: true, slitEyes: true,
+    hunch: 0.40, bellyBulge: true, bareArms: true,
+    armEnd: "claw", footEnd: "claw", digitigrade: true, width: 1.12, heightMul: 0.96,
     extraFn: (rig, torso, ctx) => {
-      // Cluster of 6 spider eyes + bulbous spider spinneret rump
-      for (let i = 0; i < 4; i++) {
-        K.add(rig.head, K.G.sphere(0.032, 6, 5), ctx.eyeM, [(i - 1.5) * 0.08, 0.22, 0.25]);
+      const chit = K.mat(0x281c2c, { rough: 0.30, metal: 0.26, tex: 'chitin' });
+      const fangM = K.mat(0x1a141c, { rough: 0.18, metal: 0.38, tex: 'bone' });
+      const venomEye = K.mat(0xff2814, { emissive: 0xdd1208, emissiveIntensity: 1.15, tex: 'none' });
+      // Heavy overhanging arachnid chitinous brow-carapace + 4 gleaming secondary spider ocelli!
+      K.addBrowRidge(rig.head, { scale: 1.04, mat: chit, xInner: 0.04, xMid: 0.16, xOut: 0.27, yInner: 0.18, yPeak: 0.25, yBack: 0.20, zFront: 0.29, zMid: 0.24, zBack: 0.02, rStart: 0.042, rEnd: 0.020 });
+      [[-0.14, 0.22, 0.25], [-0.05, 0.24, 0.27], [0.05, 0.24, 0.27], [0.14, 0.22, 0.25]].forEach(([ex, ey, ez]) => {
+        K.add(rig.head, K.G.sphere(0.032, 6, 5), venomEye, [ex, ey, ez]);
+      });
+      // Glossy curved venomous spider chelicerae mandibles jutting forward from the jaw!
+      for (const sx of [-1, 1]) {
+        K.add(rig.jaw, K.taperTube([[sx * 0.11, 0.04, 0.16], [sx * 0.18, -0.02, 0.32], [sx * 0.08, -0.10, 0.40]], 0.042, 0.010, 5, 6), fangM);
+        K.add(torso, K.G.featherBlade(), chit, [sx * 0.22, 0.62, -0.06], [-0.48, sx * 0.35, -sx * 0.78], [0.32, 0.38, 0.28]);
       }
-      K.add(torso, K.G.sphere(0.42, 9, 7), ctx.armor, [0, 0.14, -0.45], null, [0.9, 0.85, 1.35]);
+      // Bulbous bristled spider-spinneret abdomen on back
+      K.add(torso, K.G.sphere(0.44, 9, 7), chit, [0, 0.16, -0.46], null, [0.94, 0.88, 1.38]);
     }
   });
 
@@ -133,28 +184,82 @@
     wingStyle: "insect", translucentWings: true, hornStyle: "finCrest", hornLen: 0.45, tailTip: "none"
   });
 
-  // 125: Fire Elemental — roaring living pillar of flickering orange-yellow flames with ember-flame arms
+  // 125: Fire Elemental — REBUILT LIVING WILDFIRE: 8 animated swaying translucent flame tongues mapped to rig.eyestalks + pulsing ember core + rotating spark halo + sweeping fire-whip arms + live flame flicker!
   M["Fire Elemental"] = (K) => {
     const rig = K.createRig("Fire Elemental");
-    const fire1 = K.mat(0xff5510, { emissive: 0xff3800, emissiveIntensity: 1.2, rough: 0.3 });
-    const fire2 = K.mat(0xffaa18, { emissive: 0xff8800, emissiveIntensity: 1.3, rough: 0.2 });
-    const core = K.mat(0xfff288, { emissive: 0xffdd44, emissiveIntensity: 1.4 });
-    rig.floating = true; rig.flyHeight = 0.15;
-    K.add(rig.body, K.G.cone(0.88, 2.35, 10), fire1, [0, 1.18, 0]);
-    K.add(rig.body, K.G.cone(0.55, 1.85, 9), fire2, [0, 1.05, 0.1]);
+    const ashCore = K.mat(0x28120c, { rough: 0.90, tex: 'stone', emissive: 0xaa2200, emissiveIntensity: 0.72 });
+    const innerCore = K.mat(0xfff6a8, { emissive: 0xffee55, emissiveIntensity: 1.65, rough: 0.14, tex: 'none' });
+    const flameMid = K.mat(0xff8c14, { emissive: 0xff6200, emissiveIntensity: 1.30, transparent: true, opacity: 0.80, rough: 0.18, tex: 'none', doubleSided: true });
+    const flameOuter = K.mat(0xe62e08, { emissive: 0xcc2200, emissiveIntensity: 1.15, transparent: true, opacity: 0.54, rough: 0.22, tex: 'none', doubleSided: true });
+    rig.floating = true; rig.flyHeight = 0.26;
+
+    // Jagged charred cinder hearth + pulsing white-hot inner plasma core
+    K.add(rig.body, K.G.craggyRock(0.42), ashCore, [0, 0.96, 0], [0.2, 0.4, 0], [0.95, 1.35, 0.85]);
+    const coreGrp = K.grp('fireCore'); coreGrp.position.set(0, 1.22, 0.04);
+    K.add(coreGrp, K.G.oct(0.38, 1), innerCore, [0, 0, 0], [0.1, 0.3, 0], [0.85, 1.48, 0.82]);
+    rig.body.add(coreGrp); rig.animatedParts.push(coreGrp);
+
+    // 8 layered translucent flame tongues mapped to rig.eyestalks (so they sway continuously in idle + flicker/stretch in onUpdate!)
+    const flameTongues = [];
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const outer = i % 2 === 0;
+      const rBase = outer ? 0.54 : 0.32;
+      const hTop = (outer ? 2.15 : 2.55) + (i % 3) * 0.26;
+      const tGrp = K.grp('flameTongue_' + i);
+      tGrp.position.set(Math.cos(ang) * rBase, 0.18 + (i % 2) * 0.16, Math.sin(ang) * rBase);
+      const pts = [
+        [0, 0, 0],
+        [Math.cos(ang + 0.5) * 0.24, hTop * 0.38, Math.sin(ang + 0.5) * 0.24],
+        [Math.cos(ang + 1.0) * 0.10 - Math.cos(ang) * rBase * 0.4, hTop * 0.72, Math.sin(ang + 1.0) * 0.10 - Math.sin(ang) * rBase * 0.4],
+        [-Math.cos(ang) * rBase * 0.65, hTop, -Math.sin(ang) * rBase * 0.65]
+      ];
+      K.add(tGrp, K.taperTube(pts, outer ? 0.21 : 0.17, 0.012, 6, 8), outer ? flameOuter : flameMid);
+      rig.body.add(tGrp);
+      rig.eyestalks.push(tGrp); // Free continuous idle swaying!
+      flameTongues.push(tGrp);
+    }
+
+    // Swirling orbiting rising ember sparks
+    const sparkHalo = K.grp('fireSparks'); sparkHalo.position.set(0, 0.95, 0);
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
-      K.add(rig.body, K.G.cone(0.28, 1.25, 6), i % 2 === 0 ? fire1 : fire2, [Math.cos(ang) * 0.42, 0.95 + (i % 2) * 0.35, Math.sin(ang) * 0.42], [Math.sin(ang) * 0.25, 0, -Math.cos(ang) * 0.25]);
+      K.add(sparkHalo, K.G.oct(0.075, 0), innerCore, [Math.cos(ang) * 0.82, ((i % 3) - 1) * 0.52, Math.sin(ang) * 0.82]);
     }
-    const head = K.grp('head'); head.position.set(0, 2.1, 0.18);
-    K.add(head, K.G.cone(0.38, 0.85, 7), fire2, [0, 0.18, 0]);
-    K.add(head, K.G.sphere(0.08, 7, 5), core, [-0.14, 0.05, 0.26]);
-    K.add(head, K.G.sphere(0.08, 7, 5), core, [0.14, 0.05, 0.26]);
+    rig.body.add(sparkHalo); rig.animatedParts.push(sparkHalo);
+
+    // Blazing crowned fire visage
+    const head = K.grp('head'); head.position.set(0, 2.08, 0.18);
+    K.add(head, K.G.craggyRock(0.32), ashCore, [0, 0.04, 0], null, [0.95, 1.15, 0.92]);
+    for (let i = 0; i < 5; i++) {
+      const a = (i - 2) * 0.42;
+      K.add(head, K.G.featherBlade(), i % 2 ? innerCore : flameMid, [Math.sin(a) * 0.18, 0.28, -0.06], [-0.35, -a, -a * 0.5], [0.55, 0.72, 0.45]);
+    }
+    K.addDetailedEye(head, 0.085, innerCore, [-0.14, 0.08, 0.26], { noPupil: true, noSocket: true, lean: true });
+    K.addDetailedEye(head, 0.085, innerCore, [0.14, 0.08, 0.26], { noPupil: true, noSocket: true, lean: true });
     rig.body.add(head); rig.head = head;
-    const aL = K.makeChain(4, 0.22, 0.05, 0.30, fire1, { dir: [-0.8, 0.15, 0.45], tip: 'flame', tipMat: fire2, name: 'leftArm' });
-    const aR = K.makeChain(4, 0.22, 0.05, 0.30, fire1, { dir: [0.8, 0.15, 0.45], tip: 'flame', tipMat: fire2, name: 'rightArm' });
-    aL.position.set(-0.55, 1.65, 0); aR.position.set(0.55, 1.65, 0);
+
+    // Sweeping curved living flame-whip arms
+    const aL = K.makeCurvedTentacle([[0, 0, 0], [-0.42, 0.12, 0.20], [-0.88, -0.08, 0.52], [-1.14, 0.24, 0.78]], 0.20, 0.025, flameMid, { rings: 3, name: 'leftArm' });
+    const aR = K.makeCurvedTentacle([[0, 0, 0], [0.42, 0.12, 0.20], [0.88, -0.08, 0.52], [1.14, 0.24, 0.78]], 0.20, 0.025, flameMid, { rings: 3, name: 'rightArm' });
+    aL.position.set(-0.52, 1.62, 0.04); aR.position.set(0.52, 1.62, 0.04);
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
+
+    // Real-time roaring wildfire flicker, flame-tongue stretching & rising spark orbit!
+    rig.onUpdate = (t) => {
+      for (let i = 0; i < flameTongues.length; i++) {
+        const lick = 0.84 + Math.sin(t * 7.8 + i * 1.45) * 0.22 + Math.cos(t * 13.0 + i * 2.1) * 0.08;
+        flameTongues[i].scale.set(1.0 + (1.0 - lick) * 0.25, lick, 1.0 + (1.0 - lick) * 0.25);
+      }
+      const pulse = 0.92 + Math.sin(t * 9.5) * 0.14;
+      coreGrp.scale.set(pulse, 0.94 + Math.cos(t * 8.2) * 0.12, pulse);
+      coreGrp.rotation.y = t * 1.8;
+      sparkHalo.rotation.y = t * 2.6;
+      sparkHalo.position.y = 0.95 + Math.sin(t * 4.0) * 0.18;
+      flameMid.emissiveIntensity = 1.25 + Math.sin(t * 14.0) * 0.32;
+      flameOuter.emissiveIntensity = 1.10 + Math.cos(t * 11.5) * 0.28;
+      innerCore.emissiveIntensity = 1.55 + Math.sin(t * 16.0) * 0.30;
+    };
     return K.finalize(rig, "Large");
   };
 
@@ -176,10 +281,20 @@
     const { head, jaw } = K.makeHumanoidHead({ scale: 1.45, skinMat: bone, eyeMat: core, skull: true, flameMat: flame });
     head.position.set(0, 0.62, 0);
     rig.body.add(head); rig.head = head; rig.jaw = jaw;
+    const flames = [];
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
-      K.add(rig.body, K.G.cone(0.16, 0.65, 5), flame, [Math.cos(ang) * 0.25, 0.92, Math.sin(ang) * 0.25], [Math.sin(ang) * 0.3, 0, -Math.cos(ang) * 0.3]);
+      const fg = K.grp('fskullFlame_' + i);
+      fg.position.set(Math.cos(ang) * 0.24, 0.88, Math.sin(ang) * 0.24);
+      K.add(fg, K.taperTube([[0, 0, 0], [Math.cos(ang) * 0.08, 0.34, Math.sin(ang) * 0.08], [0, 0.72, 0]], 0.12, 0.01, 5, 6), flame);
+      rig.body.add(fg); rig.eyestalks.push(fg); flames.push(fg);
     }
+    rig.onUpdate = (t) => {
+      for (let i = 0; i < flames.length; i++) {
+        flames[i].scale.y = 0.85 + Math.sin(t * 9.0 + i * 1.4) * 0.22;
+      }
+      flame.emissiveIntensity = 1.25 + Math.sin(t * 13.0) * 0.30;
+    };
     return K.finalize(rig, "Tiny");
   };
 
@@ -334,34 +449,35 @@
     wings: "bat", wingSpan: 2.05, wingColor: 0x64686c, wingBoneColor: 0x52565a, tail: true, tailTip: "spade", width: 1.12, heightMul: 0.98
   });
 
-  // 138: Gelatinous Cube — ICONIC translucent acid-green cube with a suspended skeleton, sword, shield & bubbles inside!
+  // 138: Gelatinous Cube — ICONIC beveled shimmering translucent acid cube with suspended sculpted skeleton, curved sword, heater shield, coins & bubbles!
   M["Gelatinous Cube"] = (K) => {
     const rig = K.createRig("Gelatinous Cube");
-    const gel = K.mat(0x66e698, { rough: 0.10, metal: 0.05, transparent: true, opacity: 0.46, emissive: 0x227744, emissiveIntensity: 0.35, doubleSided: true });
-    const bone = K.mat(0xe6dcc4, { rough: 0.65 });
-    const steel = K.mat(0xaab4c0, { metal: 0.85, rough: 0.3 });
-    const bubble = K.mat(0xb8ffe0, { transparent: true, opacity: 0.55, rough: 0.1 });
-    // Outer shimmering cube
-    K.add(rig.body, K.G.box(2.1, 2.1, 2.1), gel, [0, 1.05, 0]);
-    // Suspended skeleton skull & ribs floating inside!
-    const skull = K.grp('head'); skull.position.set(0.18, 1.32, 0.22); skull.rotation.set(0.3, 0.4, -0.2);
-    K.add(skull, K.G.sphere(0.24, 10, 8), bone, [0, 0, 0]);
-    K.add(skull, K.G.box(0.18, 0.10, 0.18), bone, [0, -0.20, 0.05]);
+    const gel = K.mat(0x5ae896, { rough: 0.08, metal: 0.08, transparent: true, opacity: 0.42, emissive: 0x1a7842, emissiveIntensity: 0.38, doubleSided: true });
+    const innerGel = K.mat(0x88ffbb, { rough: 0.06, transparent: true, opacity: 0.22, emissive: 0x33aa66, emissiveIntensity: 0.3 });
+    const bone = K.mat(0xeee4cc, { rough: 0.58 });
+    const steel = K.mat(0xb8c4d2, { metal: 0.88, rough: 0.24 });
+    const gold = K.mat(0xeec244, { metal: 0.9, rough: 0.22 });
+    const bubble = K.mat(0xd4ffec, { transparent: true, opacity: 0.58, rough: 0.06 });
+    // Sculpted slightly undulating beveled translucent cube
+    const cubeGeo = K.extrudeShape([[-0.98, -0.98], [0.98, -0.98], [0.98, 0.98], [-0.98, 0.98]], 1.96, 0.08);
+    K.add(rig.body, cubeGeo, gel, [0, 1.06, 0]);
+    K.add(rig.body, K.G.box(1.78, 1.78, 1.78), innerGel, [0, 1.06, 0]);
+    // Suspended anatomical skull + ribcage + beveled broadsword + heater shield + treasure!
+    const { head: skull } = K.makeHumanoidHead({ scale: 0.88, skinMat: bone, skull: true, eyeMat: K.mat(0x162418) });
+    skull.position.set(0.18, 1.38, 0.22); skull.rotation.set(0.32, 0.42, -0.22);
     rig.body.add(skull); rig.head = skull;
-    // Ribcage + rusted broadsword + buckler shield suspended mid-cube
-    for (let r = 0; r < 3; r++) {
-      K.add(rig.body, K.G.torus(0.22, 0.03, 5, 10), bone, [-0.15, 0.85 + r * 0.14, -0.10], [Math.PI / 2 + 0.2, 0.3, 0]);
+    for (let r = 0; r < 4; r++) {
+      K.add(rig.body, K.G.torus(0.24 - r * 0.015, 0.028, 6, 14), bone, [-0.15, 0.78 + r * 0.13, -0.08], [Math.PI / 2 + 0.2, 0.3, 0]);
     }
-    const sw = K.makeWeapon('longsword', steel, K.mat(0x6a4824), 0.9);
-    sw.position.set(-0.42, 0.72, 0.35); sw.rotation.set(0.4, 0.2, -0.8);
+    const sw = K.makeWeapon('longsword', steel, K.mat(0x6a4824), 0.96);
+    sw.position.set(-0.46, 0.74, 0.36); sw.rotation.set(0.4, 0.2, -0.78);
     rig.body.add(sw);
-    const sh = K.makeWeapon('shield', steel, K.mat(0x7c542c), 0.85);
-    sh.position.set(0.48, 0.68, -0.32); sh.rotation.set(0.3, 0.8, 0.4);
+    const sh = K.makeWeapon('shield', steel, gold, 0.92);
+    sh.position.set(0.50, 0.70, -0.30); sh.rotation.set(0.3, 0.8, 0.4);
     rig.body.add(sh);
-    // Internal acid bubbles
-    for (let i = 0; i < 7; i++) {
-      K.add(rig.body, K.G.sphere(0.08 + (i % 3) * 0.04, 7, 6), bubble,
-        [Math.sin(i * 2.1) * 0.65, 0.45 + i * 0.22, Math.cos(i * 1.7) * 0.65]);
+    for (let i = 0; i < 10; i++) {
+      K.add(rig.body, K.G.sphere(0.06 + (i % 3) * 0.045, 9, 7), i < 3 ? gold : bubble,
+        [Math.sin(i * 2.1) * 0.68, 0.38 + i * 0.16, Math.cos(i * 1.7) * 0.68]);
     }
     return K.finalize(rig, "Large");
   };
@@ -569,25 +685,25 @@
     leftWeapon: "orb", leftWeaponColor: 0x77ff44, leftWeaponGlow: 0x44cc22, width: 0.90, heightMul: 0.86
   });
 
-  // 161-164: GOLD DRAGONS (Regal gleaming gold metallic scales, flowing cheek barbels/whiskers, sweeping sail-crest!)
+  // 161-164: GOLD DRAGONS (Regal gleaming gold metallic scales, flowing drooping cheek barbels, molten amber eyes!)
   M["Gold Dragon Wyrmling"] = (K) => K.buildDragon({
     name: "Gold Dragon Wyrmling", size: "Medium", age: "wyrmling", metallic: true,
-    color: 0xe0b232, bellyColor: 0xf6dc7c, accentColor: 0xffdf66, hornColor: 0xb88218, wingColor: 0xd8a428, eyeColor: 0xfff8aa,
+    color: 0xe0b232, bellyColor: 0xf6dc7c, accentColor: 0xffdf66, hornColor: 0xb88218, wingColor: 0xd8a428, eyeColor: 0xffa812,
     hornStyle: "whiskers", hornLen: 0.78, neckMul: 1.15, spineCount: 5
   });
   M["Young Gold Dragon"] = (K) => K.buildDragon({
     name: "Young Gold Dragon", size: "Large", age: "young", metallic: true,
-    color: 0xd8a828, bellyColor: 0xf2d470, accentColor: 0xffd855, hornColor: 0xa87412, wingColor: 0xce9a20, eyeColor: 0xfff699,
+    color: 0xd8a828, bellyColor: 0xf2d470, accentColor: 0xffd855, hornColor: 0xa87412, wingColor: 0xce9a20, eyeColor: 0xffa812,
     hornStyle: "whiskers", hornLen: 0.98, neckMul: 1.22, spineCount: 6, tailMul: 1.12
   });
   M["Adult Gold Dragon"] = (K) => K.buildDragon({
     name: "Adult Gold Dragon", size: "Huge", age: "adult", metallic: true,
-    color: 0xd09e20, bellyColor: 0xeec860, accentColor: 0xffd244, hornColor: 0x98660c, wingColor: 0xc49018, eyeColor: 0xfff488,
+    color: 0xd09e20, bellyColor: 0xeec860, accentColor: 0xffd244, hornColor: 0x98660c, wingColor: 0xc49018, eyeColor: 0xffaa14,
     hornStyle: "whiskers", hornLen: 1.22, neckMul: 1.28, spineCount: 8, tailMul: 1.18, tailTip: "fin"
   });
   M["Ancient Gold Dragon"] = (K) => K.buildDragon({
     name: "Ancient Gold Dragon", size: "Gargantuan", age: "ancient", metallic: true,
-    color: 0xc89418, bellyColor: 0xebbc50, accentColor: 0xffe466, hornColor: 0x865608, wingColor: 0xba8414, eyeColor: 0xffffaa,
+    color: 0xc89418, bellyColor: 0xebbc50, accentColor: 0xffe466, hornColor: 0x865608, wingColor: 0xba8414, eyeColor: 0xffb018,
     hornStyle: "whiskers", hornLen: 1.48, neckMul: 1.34, spineCount: 10, chinSpikes: true, tailMul: 1.24, tailTip: "fin"
   });
 
@@ -613,14 +729,19 @@
     tail: true, tailTip: "spade", width: 1.54, heightMul: 1.24
   });
 
-  // 168: Gray Ooze — flat glistening stone-gray acidic puddle blob that blends into dungeon floors
+  // 168: Gray Ooze — undulating stone-gray corrosive ooze puddle with bubbling blisters & curving pseudopods
   M["Gray Ooze"] = (K) => {
     const rig = K.createRig("Gray Ooze");
-    const ooze = K.mat(0x6c7278, { rough: 0.18, metal: 0.22, transparent: true, opacity: 0.84 });
-    K.add(rig.body, K.G.sphere(0.92, 12, 8), ooze, [0, 0.28, 0], null, [1.35, 0.32, 1.25]);
-    K.add(rig.body, K.G.sphere(0.52, 10, 7), ooze, [0.22, 0.45, 0.15], null, [1.0, 0.55, 0.95]);
-    const p = K.makeChain(4, 0.18, 0.06, 0.26, ooze, { dir: [0.2, 0.6, 0.7], name: 'goPod' });
-    p.position.set(0, 0.35, 0.45); rig.body.add(p); rig.tentacles.push(p);
+    const ooze = K.mat(0x6c7278, { rough: 0.22, metal: 0.24, tex: 'stone', bumpScale: 0.022, transparent: true, opacity: 0.86 });
+    const sheen = K.mat(0x9aa4ae, { rough: 0.10, metal: 0.36, tex: 'none' });
+    const mound = K.lathe([[1.02, 0], [0.92, 0.14], [0.74, 0.34], [0.46, 0.56], [0.01, 0.64]], 11, { pleats: 5, pleatAmp: 0.14 });
+    K.add(rig.body, mound, ooze);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      K.add(rig.body, K.G.sphere(0.11, 6, 5), sheen, [Math.cos(a) * 0.52, 0.26, Math.sin(a) * 0.52]);
+    }
+    const p = K.makeCurvedTentacle([[0, 0, 0], [0.16, 0.38, 0.26], [0.06, 0.72, 0.58]], 0.16, 0.05, ooze, { name: 'goPod' });
+    p.position.set(0, 0.36, 0.38); rig.body.add(p); rig.tentacles.push(p);
     return K.finalize(rig, "Medium");
   };
 
@@ -668,27 +789,31 @@
     armEnd: "claw", armLenMul: 1.15, width: 0.94, heightMul: 0.98
   });
 
-  // 175: Grell — ICONIC floating wrinkled giant brain with a hooked eagle beak & 10 trailing barbed tentacles!
+  // 175: Grell — ICONIC deeply wrinkled sculpted brain-aberration with curved hooked eagle beak & 10 trailing barbed tentacles
   M["Grell"] = (K) => {
     const rig = K.createRig("Grell");
-    const brain = K.mat(0xd8a89c, { rough: 0.55 });
-    const fold = K.mat(0xb87e76, { rough: 0.62 });
-    const beakM = K.mat(0x282428, { rough: 0.35 });
-    rig.floating = true; rig.flyHeight = 0.78;
-    // Wrinkled brain hemispheres
-    K.add(rig.body, K.G.ico(0.68, 2), brain, [-0.14, 1.05, 0], null, [0.95, 0.85, 1.15]);
-    K.add(rig.body, K.G.ico(0.68, 2), fold, [0.14, 1.05, 0], null, [0.95, 0.85, 1.15]);
-    // Hooked beak at front
-    const head = K.grp('head'); head.position.set(0, 0.88, 0.65);
-    K.add(head, K.G.cone(0.18, 0.48, 6), beakM, [0, 0.04, 0.16], [1.7, 0, 0]);
+    const brain = K.mat(0xd8a69a, { rough: 0.42 });
+    const fold = K.mat(0xb47870, { rough: 0.48 });
+    const beakM = K.mat(0x241e24, { rough: 0.28, metal: 0.22 });
+    rig.floating = true; rig.flyHeight = 0.80;
+    K.add(rig.body, K.G.brainLobe(0.68), brain, [-0.15, 1.06, 0], null, [0.95, 0.88, 1.18]);
+    K.add(rig.body, K.G.brainLobe(0.68), fold, [0.15, 1.06, 0], [0, Math.PI, 0], [0.95, 0.88, 1.18]);
+    const head = K.grp('head'); head.position.set(0, 0.88, 0.66);
+    K.add(head, K.taperTube([[0, 0.06, 0], [0, 0.02, 0.34], [0, -0.18, 0.56]], 0.20, 0.02, 8, 10), beakM);
     const jaw = K.grp('jaw'); jaw.position.set(0, -0.10, 0.08);
-    K.add(jaw, K.G.cone(0.12, 0.32, 5), beakM, [0, -0.02, 0.12], [1.55, 0, 0]);
+    K.add(jaw, K.G.cone(0.12, 0.34, 7), beakM, [0, -0.02, 0.14], [1.55, 0, 0]);
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
-    // 10 hanging barbed tentacles!
     for (let i = 0; i < 10; i++) {
       const ang = (i / 10) * Math.PI * 2;
-      const tn = K.makeChain(5, 0.065, 0.02, 0.24, brain, { dir: [Math.cos(ang) * 0.32, -0.92, Math.sin(ang) * 0.32], tip: 'stinger', tipMat: beakM, name: 'grellTent_' + i });
-      tn.position.set(Math.cos(ang) * 0.42, 0.68, Math.sin(ang) * 0.42);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const pts = [
+        [0, 0, 0],
+        [ca * 0.18, -0.34, sa * 0.18],
+        [ca * 0.44, -0.74, sa * 0.44],
+        [ca * 0.28, -1.12, sa * 0.34 + 0.12]
+      ];
+      const tn = K.makeCurvedTentacle(pts, 0.064, 0.018, brain, { rings: 4, tip: 'stinger', tipMat: beakM, name: 'grellTent_' + i });
+      tn.position.set(ca * 0.40, 0.68, sa * 0.40);
       rig.body.add(tn); rig.tentacles.push(tn);
     }
     return K.finalize(rig, "Medium");

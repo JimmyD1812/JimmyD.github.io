@@ -38,11 +38,24 @@
     tail: true, tailSpines: true, width: 1.48, heightMul: 1.04
   });
 
-  // 188: Hill Giant — massive pot-bellied barefoot oaf in patchwork hide skins lugging an uprooted tree trunk club
+  // 188: Hill Giant — towering hulking wide-shouldered hill giant brute in tattered hide harness & pelt loincloth lugging a gnarled tree-trunk club!
   M["Hill Giant"] = (K) => K.buildHumanoid({
-    name: "Hill Giant", size: "Huge", skinColor: 0xb68a6a, armorColor: 0x6a4c32, clothColor: 0x4c3622,
-    accentColor: 0x8a6c4c, eyeColor: 0x38281c, hairColor: 0x422c1a, bellyBulge: true, bareArms: true,
-    rightWeapon: "greatclub", weaponColor: 0x5c3e20, width: 1.56, heightMul: 1.08
+    name: "Hill Giant", size: "Huge", skinColor: 0xb68a6a, skinTex: "skinSmooth",
+    armorColor: 0xb08262, armorMetal: 0.02, armorRough: 0.72, armorTex: "skinSmooth",
+    clothColor: 0x543a24, accentColor: 0x6c4c2e, eyeColor: 0x38281c, hairColor: 0x3e2616,
+    tusks: true, bellyBulge: true, bareArms: true, footEnd: "foot",
+    rightWeapon: "greatclub", weaponColor: 0x5c3e20, weaponScale: 1.18,
+    width: 1.32, heightMul: 1.18, headScale: 1.08, armLenMul: 1.12,
+    extraFn: (rig, torso, ctx) => {
+      // Diagonal hide baldric strap & shaggy fur shoulder pelt so torso reads muscular & dressed!
+      const pelt = K.mat(0x5a3e24, { rough: 0.90, tex: 'fur' });
+      const strap = K.mat(0x3a2618, { rough: 0.85, tex: 'hide' });
+      K.add(torso, K.G.box(0.16, 1.02, 0.56), strap, [0, 0.52, 0.04], [0, 0, -0.58]);
+      K.add(torso, K.G.domedShell(0.32), pelt, [-0.46, 0.72, -0.04], [0, 0, 0.35], [1.15, 0.62, 1.1]);
+      // Rough patchwork fur loincloth apron hanging from belt
+      K.add(torso, K.G.box(0.62, 0.52, 0.14), pelt, [0, -0.18, 0.28], [-0.10, 0, 0]);
+      K.add(torso, K.G.box(0.58, 0.50, 0.14), pelt, [0, -0.18, -0.26], [0.12, 0, 0]);
+    }
   });
 
   // 189: Hippogriff — noble chestnut horse hindquarters fused with golden eagle forequarters, wings & hooked beak
@@ -104,40 +117,44 @@
     tail: true, tailSpines: true, tailTip: "spikes", width: 1.24, heightMul: 1.16
   });
 
-  // 196: Hydra — ICONIC multi-headed swamp dragon-serpent with FIVE towering snaking necks & snapping fanged heads!
+  // 196: Hydra — ICONIC multi-headed swamp dragon-serpent with sculpted body & FIVE sinuous S-curved necks + snapping fanged heads!
   M["Hydra"] = (K) => {
     const rig = K.createRig("Hydra");
-    const hide = K.mat(0x3a6448, { rough: 0.55 });
-    const belly = K.mat(0x88a872, { rough: 0.6 });
-    const crest = K.mat(0x224230, { rough: 0.5 });
-    const eyeM = K.mat(0xffcc22, { emissive: 0xff9900, emissiveIntensity: 0.95 });
-    // Heavy reptilian body + 4 sturdy clawed legs
-    K.add(rig.body, K.G.sphere(0.88, 12, 9), hide, [0, 0.92, 0], null, [1.18, 0.85, 1.48]);
-    K.add(rig.body, K.G.box(1.1, 0.2, 1.6), belly, [0, 0.45, 0]);
-    const legCoords = [[-0.78, 0.65], [0.78, 0.65], [-0.72, -0.72], [0.72, -0.72]];
+    const hide = K.mat(0x326244, { rough: 0.46, metal: 0.12, tex: 'scalesLarge' });
+    const limbHide = K.mat(0x326244, { rough: 0.48, metal: 0.10, tex: 'scalesFine' });
+    const belly = K.mat(0x8cb076, { rough: 0.50, tex: 'belly' });
+    const crest = K.mat(0x1c3c2a, { rough: 0.42, tex: 'scalesFine' });
+    const eyeM = K.mat(0xffcc22, { emissive: 0xff9900, emissiveIntensity: 1.05, rough: 0.12, tex: 'none' });
+    K.add(rig.body, K.G.torsoDragon(), hide, [0, 0.98, 0], [Math.PI / 2, 0, 0], [1.42, 1.32, 1.24]);
+    for (let i = 0; i < 5; i++) {
+      K.add(rig.body, K.G.torus(0.58, 0.075, 5, 10, Math.PI), belly, [0, 0.72, 0.68 - i * 0.34], [0.1, 0, Math.PI]);
+    }
+    const legCoords = [[-0.78, 0.66], [0.78, 0.66], [-0.74, -0.74], [0.74, -0.74]];
     legCoords.forEach(([lx, lz], i) => {
-      const lg = K.makeLimb(0.88, 0.22, 0.14, hide, { end: 'claw', clawMat: crest, name: 'hLeg_' + i });
-      lg.position.set(lx, 0.82, lz); rig.body.add(lg);
+      const lg = K.makeLimb(0.94, 0.22, 0.13, limbHide, { smoothLeg: true, end: 'claw', clawMat: crest, haunch: true, bendZ: i < 2 ? 0.10 : -0.12, restRot: i < 2 ? [0.22, 0, 0] : [0, 0, 0], name: 'hLeg_' + i });
+      lg.position.set(lx, 0.86, lz); rig.body.add(lg);
       if (i === 0) rig.leftArm = lg; else if (i === 1) rig.rightArm = lg;
       else if (i === 2) rig.leftLeg = lg; else rig.rightLeg = lg;
     });
-    // 5 distinct articulated serpentine necks + snapping jaws!
     for (let i = 0; i < 5; i++) {
-      const spread = (i - 2) * 0.48;
-      const heightOff = (2 - Math.abs(i - 2)) * 0.22;
+      const spread = (i - 2) * 0.46;
+      const hOff = (2 - Math.abs(i - 2)) * 0.28;
+      // Outer holder preserves fanned-out spread angles while animations.js animates inner nk cleanly!
+      const nkHolder = K.grp('hydraHolder_' + i);
+      nkHolder.position.set(spread * 0.56, 1.18, 0.86);
+      nkHolder.rotation.set(0.14, spread * 0.38, -spread * 0.18);
       const nk = K.grp('hydraNeck_' + i);
-      nk.position.set(spread * 0.65, 1.18, 0.85);
-      nk.rotation.set(0.18, spread * 0.38, -spread * 0.24);
-      K.add(nk, K.G.cyl(0.15, 0.24, 1.35 + heightOff, 8), hide, [0, (1.35 + heightOff) * 0.5, 0.12], [0.22, 0, 0]);
-      const { head, jaw } = K.makeJawedHead({ scale: 0.68, skinMat: hide, accentMat: crest, eyeMat: eyeM, hornStyle: 'finCrest', snoutLen: 0.82 });
-      head.position.set(0, 1.38 + heightOff, 0.34);
+      nkHolder.add(nk);
+      const neckGeo = K.taperTube([[0, -0.08, -0.06], [spread * 0.14, 0.55 + hOff * 0.4, 0.35], [-spread * 0.06, 1.12 + hOff * 0.8, 0.18], [0, 1.55 + hOff, 0.46]], 0.22, 0.13, 6, 8, { rings: 4, ringAmp: 0.04 });
+      K.add(nk, neckGeo, limbHide);
+      const { head, jaw } = K.makeJawedHead({ scale: 0.72, skinMat: limbHide, accentMat: crest, tongueMat: crest, eyeMat: eyeM, hornStyle: 'finCrest', snoutLen: 0.86, teeth: 3, leanEyes: true });
+      head.position.set(0, 1.55 + hOff, 0.48);
       nk.add(head);
-      rig.body.add(nk);
-      if (i === 2) { rig.neck = nk; rig.head = head; rig.jaw = jaw; }
-      else rig.extraHeads.push(nk);
+      rig.body.add(nkHolder);
+      if (i === 2) { rig.neck = nk; rig.head = head; rig.jaw = jaw; } else rig.extraHeads.push(nk);
     }
-    const tail = K.makeChain(6, 0.34, 0.06, 0.44, hide, { dir: [0, -0.08, -1], spines: true, spineMat: crest, name: 'tail' });
-    tail.position.set(0, 0.86, -1.12); rig.body.add(tail); rig.tail = tail;
+    const tail = K.makeChain(3, 0.34, 0.06, 0.72, limbHide, { dir: [0, -0.08, -1], spines: true, spineMat: crest, tip: 'fin', tipMat: crest, name: 'tail' });
+    tail.position.set(0, 0.90, -1.10); rig.body.add(tail); rig.tail = tail;
     return K.finalize(rig, "Huge");
   };
 
@@ -173,19 +190,18 @@
     tail: true, tailTip: "spade", width: 0.96, heightMul: 1.06
   });
 
-  // 200: Intellect Devourer — ICONIC walking pink-mauve folded brain on four clawed feline legs!
+  // 200: Intellect Devourer — ICONIC sculpted deeply folded brain on four articulated clawed feline legs
   M["Intellect Devourer"] = (K) => {
     const rig = K.createRig("Intellect Devourer");
-    const brain = K.mat(0xd48e98, { rough: 0.45 });
-    const fold = K.mat(0xb26a78, { rough: 0.52 });
-    const legM = K.mat(0x9c6872, { rough: 0.55 });
-    const clawM = K.mat(0x281c22, { rough: 0.35 });
-    // Two deeply wrinkled brain hemispheres
-    K.add(rig.body, K.G.ico(0.42, 2), brain, [-0.12, 0.72, 0], null, [0.95, 0.88, 1.32]);
-    K.add(rig.body, K.G.ico(0.42, 2), fold, [0.12, 0.72, 0], null, [0.95, 0.88, 1.32]);
+    const brain = K.mat(0xd88c98, { rough: 0.38 });
+    const fold = K.mat(0xb26674, { rough: 0.44 });
+    const legM = K.mat(0x9e6672, { rough: 0.48 });
+    const clawM = K.mat(0x281c22, { rough: 0.30 });
+    K.add(rig.body, K.G.brainLobe(0.44), brain, [-0.14, 0.72, 0], null, [0.95, 0.90, 1.35]);
+    K.add(rig.body, K.G.brainLobe(0.44), fold, [0.14, 0.72, 0], [0, Math.PI, 0], [0.95, 0.90, 1.35]);
     const coords = [[-0.28, 0.32], [0.28, 0.32], [-0.28, -0.34], [0.28, -0.34]];
     coords.forEach(([lx, lz], i) => {
-      const lg = K.makeLimb(0.58, 0.085, 0.055, legM, { end: 'claw', clawMat: clawM, bendAngle: i < 2 ? -0.25 : 0.28, name: 'idLeg_' + i });
+      const lg = K.makeLimb(0.58, 0.088, 0.055, legM, { end: 'claw', clawMat: clawM, bendAngle: i < 2 ? -0.25 : 0.32, name: 'idLeg_' + i });
       lg.position.set(lx, 0.58, lz); rig.body.add(lg);
       if (i === 0) rig.leftArm = lg; else if (i === 1) rig.rightArm = lg;
       else if (i === 2) rig.leftLeg = lg; else rig.rightLeg = lg;
@@ -232,12 +248,18 @@
     leftWeapon: "bow", width: 0.86, heightMul: 0.88
   });
 
-  // 205: Knight — shining silver-plate cavalier with closed knight visor, surcoat, cape & two-handed greatsword
+  // 205: Knight — shining silver-plate cavalier with sculpted pointed front T-visor helm, gilded heraldic surcoat breastplate, cape & two-handed greatsword!
   M["Knight"] = (K) => K.buildHumanoid({
     name: "Knight", size: "Medium", helm: "knight", helmColor: 0xb0bac6, helmMetal: 0.88, plumeColor: 0x224a88,
     skinColor: 0xc8a082, armorColor: 0xa6b0bc, armorMetal: 0.88, armorRough: 0.24, clothColor: 0x224a88,
-    accentColor: 0xe2b846, eyeColor: 0x222630, cape: true, pauldrons: true,
-    rightWeapon: "greatsword", weaponColor: 0xd8e2ee, width: 1.08, heightMul: 1.06
+    accentColor: 0xe2b846, eyeColor: 0x161a24, cape: true, pauldrons: true,
+    rightWeapon: "greatsword", weaponColor: 0xd8e2ee, width: 1.08, heightMul: 1.06,
+    extraFn: (rig, torso, ctx) => {
+      // Unmistakable front-facing royal-blue heraldic chest surcoat panel + gilded cross emblem!
+      K.add(torso, K.G.box(0.32, 0.54, 0.06), ctx.cloth, [0, 0.44, 0.25]);
+      K.add(torso, K.G.box(0.065, 0.42, 0.075), ctx.accent, [0, 0.44, 0.26]);
+      K.add(torso, K.G.box(0.24, 0.065, 0.075), ctx.accent, [0, 0.50, 0.26]);
+    }
   });
 
   // 206: Questing Knight — radiant gilded paladin-champion with golden winged helm, glowing sun-greatsword & flowing white cloak
@@ -264,32 +286,50 @@
     rightWeapon: "scimitar", tail: true, floating: true, flyHeight: 0.55, width: 0.80, heightMul: 0.76
   });
 
-  // 209: Kraken — COLOSSAL deep-sea leviathan with towering spiked mantle dome, fierce beak, glowing eyes & 10 massive tentacles!
+  // 209: Kraken — COLOSSAL sculpted deep-sea leviathan with glossy fluted mantle dome, lateral arrowhead fins, living slit eyes, hooked beak & 10 sinuous sweeping barbed tentacles (under 7k tris!)
   M["Kraken"] = (K) => {
     const rig = K.createRig("Kraken");
-    const hide = K.mat(0x1e4c52, { rough: 0.35, metal: 0.15 });
-    const belly = K.mat(0x528884, { rough: 0.4 });
-    const spineM = K.mat(0x10282e, { rough: 0.35 });
-    const eyeM = K.mat(0xffbb22, { emissive: 0xff8800, emissiveIntensity: 1.1 });
-    // Towering armored cephalopod mantle
-    K.add(rig.body, K.G.cone(1.15, 2.85, 12), hide, [0, 2.35, -0.25], [-0.28, 0, 0]);
-    K.add(rig.body, K.G.sphere(1.05, 12, 9), hide, [0, 1.35, 0]);
-    for (let i = 0; i < 6; i++) {
-      K.add(rig.body, K.G.cone(0.18, 0.72, 5), spineM, [0, 1.8 + i * 0.34, -0.65 - i * 0.14], [-1.1, 0, 0]);
+    const hide = K.mat(0x1b4c54, { rough: 0.24, metal: 0.18, tex: 'hide', bumpScale: 0.045 });
+    const belly = K.mat(0x5a9490, { rough: 0.30, tex: 'hide' });
+    const spineM = K.mat(0x102830, { rough: 0.28, tex: 'chitin' });
+    const suckerM = K.mat(0x98c8c0, { rough: 0.22, tex: 'none' });
+    const eyeM = K.mat(0xffbb22, { emissive: 0xff8800, emissiveIntensity: 1.15, rough: 0.10, tex: 'none' });
+    const mantle = K.paintVerts(K.lathe([[0.75, 0], [1.05, 0.55], [1.18, 1.25], [0.92, 2.05], [0.46, 2.75], [0.01, 3.35]], 13, { pleats: 8, pleatAmp: 0.07 }), { top: 0xffffff, bot: 0x86a8a8, inPlace: true });
+    K.add(rig.body, mantle, hide, [0, 0.95, -0.15], [-0.28, 0, 0]);
+    for (const sx of [-1, 1]) {
+      K.add(rig.body, K.G.featherBlade(), hide, [sx * 0.72, 2.65, -0.78], [-0.3, sx * 0.3, -sx * 1.1], [1.25, 1.65, 0.6]);
     }
-    const head = K.grp('head'); head.position.set(0, 1.25, 0.88);
-    K.add(head, K.G.sphere(0.24, 9, 7), eyeM, [-0.52, 0.25, 0.06]);
-    K.add(head, K.G.sphere(0.24, 9, 7), eyeM, [0.52, 0.25, 0.06]);
-    K.add(head, K.G.cone(0.32, 0.65, 6), spineM, [0, -0.18, 0.22], [1.7, 0, 0]);
+    for (let i = 0; i < 6; i++) {
+      K.addCurvedHorn(rig.body, 'swept', 0.65, 0.14, spineM, [0, 1.7 + i * 0.36, -0.68 - i * 0.14], i % 2 ? 1 : -1);
+    }
+    const head = K.grp('head'); head.position.set(0, 1.28, 0.90);
+    K.addDetailedEye(head, 0.24, eyeM, [-0.52, 0.25, 0.08], { slit: true });
+    K.addDetailedEye(head, 0.24, eyeM, [0.52, 0.25, 0.08], { slit: true });
+    K.add(head, K.taperTube([[0, -0.05, 0], [0, -0.14, 0.45], [0, -0.38, 0.65]], 0.28, 0.03, 6, 7), spineM);
     rig.body.add(head); rig.head = head;
-    // 10 sweeping colossal tentacles!
+    // 10 sweeping organically curved TaperTube tentacles with suction cups & barbed tips (clean ~350 tris each!)
     for (let i = 0; i < 10; i++) {
       const ang = (i / 10) * Math.PI * 2;
-      const tn = K.makeChain(6, 0.22, 0.05, 0.56, i % 2 === 0 ? hide : belly, {
-        dir: [Math.cos(ang) * 0.85, 0.12 + (i % 3) * 0.18, Math.sin(ang) * 0.85],
-        spines: i < 4, spineMat: spineM, tip: 'stinger', tipMat: spineM, name: 'krakenTent_' + i
-      });
-      tn.position.set(Math.cos(ang) * 0.75, 0.85, Math.sin(ang) * 0.75);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const lift = 0.28 + (i % 3) * 0.42;
+      const tn = K.grp('krakenTent_' + i);
+      tn.position.set(ca * 0.76, 0.86, sa * 0.76);
+      const pts = [
+        [0, 0, 0],
+        [ca * 0.95, 0.12 + lift * 0.35, sa * 0.95],
+        [ca * 1.95, 0.45 + lift * 0.85, sa * 1.95],
+        [ca * 2.85, 0.10 + lift * 0.55, sa * 2.85],
+        [ca * 3.35, 0.65 + lift * 0.95, sa * 3.35]
+      ];
+      K.add(tn, K.taperTube(pts, 0.24, 0.035, 6, 9, { rings: 5, ringAmp: 0.07 }), i % 2 === 0 ? hide : belly);
+      for (let s = 1; s <= 3; s++) {
+        const p = pts[s];
+        K.add(tn, K.G.sphere(0.085 - s * 0.015, 5, 4), suckerM, [p[0], p[1] - 0.10, p[2]]);
+      }
+      if (i < 4) {
+        const pEnd = pts[4];
+        K.add(tn, K.G.curvedClaw(), spineM, pEnd, [0.4, ang, 0], [0.55, 0.55, 0.55]);
+      }
       rig.body.add(tn); rig.tentacles.push(tn);
     }
     return K.finalize(rig, "Gargantuan");
@@ -389,10 +429,9 @@
     K.add(head, K.G.sphere(0.06, 6, 5), eyeM, [-0.14, 0.08, 0.14]);
     K.add(head, K.G.sphere(0.06, 6, 5), eyeM, [0.14, 0.08, 0.14]);
     rig.body.add(head); rig.head = head;
-    const aL = K.makeLimb(0.55, 0.12, 0.08, flesh, { end: 'claw', name: 'leftArm' });
-    const aR = K.makeLimb(0.55, 0.12, 0.08, flesh, { end: 'claw', name: 'rightArm' });
+    const aL = K.makeLimb(0.55, 0.12, 0.08, flesh, { end: 'claw', restRot: [-0.55, 0, 0], name: 'leftArm' });
+    const aR = K.makeLimb(0.55, 0.12, 0.08, flesh, { end: 'claw', restRot: [-0.55, 0, 0], name: 'rightArm' });
     aL.position.set(-0.46, 0.85, 0.18); aR.position.set(0.46, 0.85, 0.18);
-    aL.rotation.x = -0.85; aR.rotation.x = -0.85;
     rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
     return K.finalize(rig, "Medium");
   };

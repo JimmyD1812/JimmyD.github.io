@@ -169,44 +169,71 @@
     }
   });
 
-  // 242: Mimic — ICONIC hinged iron-bound treasure chest gaping open with jagged teeth, peering yellow eyes & coiled purple tongue!
+  // 242: Mimic — ICONIC iron-bound oak chest with properly hinged upward-opening lid (positive rig.jaw.rotation.x opens UPWARD/BACKWARD!), woodgrain, interlocking teeth, peering eyes & sticky purple tongue!
   M["Mimic"] = (K) => {
     const rig = K.createRig("Mimic");
-    const wood = K.mat(0x6e4422, { rough: 0.82 });
-    const iron = K.mat(0x3a3e44, { metal: 0.82, rough: 0.35 });
-    const gum = K.mat(0x6c1824, { rough: 0.4 });
-    const toothM = K.mat(0xf2ead6, { rough: 0.3 });
-    const tongueM = K.mat(0x9c2c6e, { rough: 0.35 });
-    const eyeM = K.mat(0xffee22, { emissive: 0xffbb00, emissiveIntensity: 0.95 });
-    // Lower chest box
-    K.add(rig.body, K.G.box(1.45, 0.65, 1.02), wood, [0, 0.34, 0]);
-    K.add(rig.body, K.G.box(1.50, 0.12, 1.06), iron, [0, 0.10, 0]);
-    K.add(rig.body, K.G.box(1.50, 0.10, 1.06), iron, [0, 0.62, 0]);
-    for (const sx of [-0.52, 0, 0.52]) {
-      K.add(rig.body, K.G.box(0.11, 0.68, 1.06), iron, [sx, 0.34, 0]);
+    const wood = K.mat(0x6e4420, { rough: 0.78, tex: 'wood', bumpScale: 0.05 });
+    const iron = K.mat(0x363b42, { metal: 0.88, rough: 0.28, tex: 'metal' });
+    const brass = K.mat(0xd4a43c, { metal: 0.88, rough: 0.24, tex: 'metal' });
+    const gum = K.mat(0x741826, { rough: 0.24, tex: 'hide' });
+    const toothM = K.mat(0xf5eedc, { rough: 0.24, tex: 'bone' });
+    const tongueM = K.mat(0xa82874, { rough: 0.18, tex: 'hide' });
+    const eyeM = K.mat(0xffee22, { emissive: 0xffbb00, emissiveIntensity: 1.05, rough: 0.10, tex: 'none' });
+
+    // Lower oak chest box with iron strapping, corner rivets, brass lockplate & gaping lower gums/teeth
+    K.add(rig.body, K.G.box(1.46, 0.66, 1.02), wood, [0, 0.34, 0]);
+    K.add(rig.body, K.G.box(1.52, 0.11, 1.08), iron, [0, 0.08, 0]);
+    K.add(rig.body, K.G.box(1.52, 0.10, 1.08), iron, [0, 0.62, 0]);
+    for (const sx of [-0.66, -0.22, 0.22, 0.66]) {
+      K.add(rig.body, K.G.box(0.09, 0.68, 1.08), iron, [sx, 0.34, 0]);
     }
-    K.add(rig.body, K.G.box(1.32, 0.08, 0.88), gum, [0, 0.66, 0]);
-    // Lower teeth row
-    for (let i = -3; i <= 3; i++) {
-      K.add(rig.body, K.G.cone(0.065, 0.22, 4), toothM, [i * 0.20, 0.74, 0.46]);
+    // Ornate brass lockplate & keyhole on front
+    K.add(rig.body, K.G.box(0.24, 0.28, 0.06), brass, [0, 0.44, 0.54]);
+    K.add(rig.body, K.G.box(1.34, 0.10, 0.90), gum, [0, 0.66, 0]);
+    K.addToothRow(rig.body, { upper: false, mode: 'arch', count: 7, width: 1.20, zFront: 0.46, zCurve: 0.04, gumY: 0.68, len: 0.22, radius: 0.052, toothMat: toothM });
+    // Rear iron hinge knuckles
+    for (const sx of [-0.46, 0.46]) {
+      K.add(rig.body, K.G.cyl(0.075, 0.075, 0.20, 7), iron, [sx, 0.66, -0.50], [0, 0, Math.PI / 2]);
     }
-    // Hinged upper chest lid (articulated as jaw/head!)
-    const lid = K.grp('jaw'); lid.position.set(0, 0.66, -0.50); lid.rotation.x = -0.58;
-    K.add(lid, K.G.cyl(0.51, 0.51, 1.45, 10, 1, false, 0, Math.PI), wood, [0, 0, 0.50], [0, 0, Math.PI / 2]);
-    for (const sx of [-0.52, 0, 0.52]) {
-      K.add(lid, K.G.box(0.11, 0.54, 1.04), iron, [sx, 0.24, 0.50]);
+
+    // CORRECTLY ORIENTED HINGED LID:
+    // hingeFlip (rotZ = PI) maps positive rig.jaw.rotation.x (+0.06..0.18 idle, +0.95 bite) to UPWARD/BACKWARD opening!
+    // lidPose (rotZ = PI) restores right-side-up geometry so lid sits flush closed at jaw.rotation.x = 0 and opens cleanly upward!
+    const hingeFlip = K.grp('mimic_hinge_flip');
+    hingeFlip.position.set(0, 0.66, -0.50);
+    hingeFlip.rotation.z = Math.PI;
+
+    const jaw = K.grp('jaw'); // Rest rotation (0,0,0) = closed; +X opens UPWARD/BACKWARD!
+    hingeFlip.add(jaw);
+
+    const lidPose = K.grp('lid_pose');
+    lidPose.rotation.set(-0.24, 0, Math.PI); // Rests slightly ajar (~14 deg upward) so eyes/teeth peek out even at idle 0.06!
+    jaw.add(lidPose);
+
+    K.add(lidPose, K.G.cyl(0.51, 0.51, 1.46, 12, 1, false, 0, Math.PI), wood, [0, 0, 0.50], [0, 0, Math.PI / 2]);
+    K.add(lidPose, K.G.box(1.36, 0.06, 0.92), gum, [0, 0.02, 0.50]);
+    for (const sx of [-0.66, -0.22, 0.22, 0.66]) {
+      K.add(lidPose, K.G.torus(0.515, 0.044, 5, 13, Math.PI), iron, [sx, 0, 0.50], [0, Math.PI / 2, 0]);
     }
-    for (let i = -3; i <= 3; i++) {
-      K.add(lid, K.G.cone(0.065, 0.22, 4), toothM, [i * 0.20, -0.06, 0.96], [Math.PI, 0, 0]);
+    K.addToothRow(lidPose, { upper: true, mode: 'arch', count: 6, interlock: true, width: 1.16, zFront: 0.95, zCurve: 0.04, gumY: 0.02, len: 0.22, radius: 0.052, toothMat: toothM });
+    for (const ex of [-0.40, -0.14, 0.14, 0.40]) {
+      K.addDetailedEye(lidPose, 0.088, eyeM, [ex, 0.24, 0.96], { slit: true, lean: true });
     }
-    // Peering yellow eyes along upper lid rim!
-    for (const ex of [-0.36, -0.12, 0.14, 0.38]) {
-      K.add(lid, K.G.sphere(0.085, 8, 6), eyeM, [ex, 0.22, 0.98]);
-    }
-    rig.body.add(lid); rig.jaw = lid; rig.head = lid;
-    // Coiled purple sticky tongue & pseudopod
-    const tongue = K.makeChain(6, 0.12, 0.04, 0.24, tongueM, { dir: [0, 0.08, 1], curveY: 0.18, name: 'tongue' });
-    tongue.position.set(0, 0.72, 0.22);
+    rig.body.add(hingeFlip);
+    rig.jaw = jaw;
+
+    // Independent peering inner-maw eye node for rig.head (never conflicts with rig.jaw!)
+    const head = K.grp('head');
+    head.position.set(0, 0.72, 0.15);
+    K.addDetailedEye(head, 0.075, eyeM, [-0.18, 0.04, 0.24], { slit: true, lean: true });
+    K.addDetailedEye(head, 0.075, eyeM, [0.18, 0.04, 0.24], { slit: true, lean: true });
+    rig.body.add(head);
+    rig.head = head;
+
+    // Glossy sinuous sticky purple tongue curling over the chest front (compact so death collapse stays grounded!)
+    const tongue = K.grp('tongue');
+    tongue.position.set(0, 0.68, 0.18);
+    K.add(tongue, K.taperTube([[0, 0, 0], [0.08, 0.04, 0.36], [-0.14, -0.14, 0.66], [0.08, -0.34, 0.78]], 0.13, 0.032, 6, 8), tongueM);
     rig.body.add(tongue); rig.tentacles.push(tongue);
     return K.finalize(rig, "Medium");
   };
@@ -497,16 +524,17 @@
     width: 1.30, heightMul: 1.18
   });
 
-  // 264: Ochre Jelly — translucent golden-amber acidic slime mound with shimmering pseudopods & bubbling pockets
+  // 264: Ochre Jelly — undulating translucent golden-amber acidic slime mound with shimmering bubbles & curved pseudopods
   M["Ochre Jelly"] = (K) => {
     const rig = K.createRig("Ochre Jelly");
-    const jelly = K.mat(0xd88e22, { rough: 0.14, transparent: true, opacity: 0.72, emissive: 0x663804, emissiveIntensity: 0.3 });
-    const core = K.mat(0xf4c248, { transparent: true, opacity: 0.82, rough: 0.1 });
-    K.add(rig.body, K.G.sphere(1.0, 14, 10), jelly, [0, 0.48, 0], null, [1.28, 0.56, 1.20]);
-    K.add(rig.body, K.G.sphere(0.62, 10, 8), core, [-0.15, 0.65, 0.15], null, [1.0, 0.7, 0.95]);
+    const jelly = K.mat(0xd88e22, { rough: 0.16, transparent: true, opacity: 0.76, emissive: 0x663804, emissiveIntensity: 0.32, tex: 'none' });
+    const core = K.mat(0xf4c248, { transparent: true, opacity: 0.84, rough: 0.10, tex: 'none' });
+    const mound = K.lathe([[1.04, 0], [0.96, 0.18], [0.80, 0.44], [0.56, 0.74], [0.01, 0.86]], 11, { pleats: 6, pleatAmp: 0.14 });
+    K.add(rig.body, mound, jelly);
+    K.add(rig.body, K.sculptedSphere(0.50, 9, 7, 'organic', 0.14), core, [-0.14, 0.46, 0.14], null, [1.0, 0.72, 0.95]);
     for (const sx of [-1, 1]) {
-      const p = K.makeChain(4, 0.22, 0.08, 0.28, jelly, { dir: [sx * 0.52, 0.45, 0.65], name: 'ojPod_' + sx });
-      p.position.set(sx * 0.52, 0.48, 0.35); rig.body.add(p); rig.tentacles.push(p);
+      const p = K.makeCurvedTentacle([[0, 0, 0], [sx * 0.34, 0.36, 0.24], [sx * 0.46, 0.76, 0.58]], 0.18, 0.055, jelly, { name: 'ojPod_' + sx });
+      p.position.set(sx * 0.52, 0.42, 0.32); rig.body.add(p); rig.tentacles.push(p);
     }
     return K.finalize(rig, "Large");
   };
@@ -550,52 +578,126 @@
       lg.position.set(Math.cos(ang) * 0.72, 0.68, Math.sin(ang) * 0.72);
       rig.body.add(lg); rig.extraLegs.push(lg);
     }
-    // Giant gaping front maw
+    // Giant gaping front maw with shared properly oriented fangs
     const jaw = K.grp('jaw'); jaw.position.set(0, 0.72, 0.78);
     K.add(rig.body, K.G.box(0.96, 0.36, 0.32), gum, [0, 0.88, 0.88]);
     K.add(jaw, K.G.box(0.90, 0.18, 0.38), hide, [0, -0.08, 0.16]);
-    for (let i = -3; i <= 3; i++) {
-      K.add(rig.body, K.G.cone(0.06, 0.22, 4), toothM, [i * 0.13, 1.02, 1.02], [Math.PI, 0, 0]);
-      K.add(jaw, K.G.cone(0.055, 0.20, 4), toothM, [i * 0.12, 0.08, 0.28]);
-    }
+    K.addToothRow(rig.body, { upper: true, mode: 'arch', count: 7, width: 0.78, zFront: 1.02, zCurve: 0.08, gumY: 1.04, len: 0.20, radius: 0.052, toothMat: toothM });
+    K.addToothRow(jaw, { upper: false, mode: 'arch', count: 6, interlock: true, width: 0.72, zFront: 0.28, zCurve: 0.06, gumY: 0.02, len: 0.18, radius: 0.048, toothMat: toothM });
     rig.body.add(jaw); rig.jaw = jaw;
-    // Tall central eyestalk with 2 eyes!
-    const es = K.makeChain(4, 0.12, 0.06, 0.28, hide, { dir: [0, 0.95, 0.25], tip: 'eye', tipMat: eyeM, name: 'otEyeStalk' });
-    es.position.set(0, 1.55, 0.25); rig.body.add(es); rig.eyestalks.push(es); rig.head = es;
-    // 2 long spiked grasping tentacles!
+    // Tall central eyestalk with glowing eye (not double-bound to rig.head!)
+    const es = K.makeCurvedTentacle([[0, 0, 0], [0, 0.46, 0.10], [0, 0.92, 0.24]], 0.12, 0.055, hide, { tip: 'eye', tipMat: eyeM, name: 'otEyeStalk' });
+    es.position.set(0, 1.55, 0.25); rig.body.add(es); rig.eyestalks.push(es);
+    // 2 long curved spiked grasping tentacles!
     for (const sx of [-1, 1]) {
-      const tn = K.makeChain(6, 0.13, 0.05, 0.32, hide, { dir: [sx * 0.65, 0.12, 0.65], tip: 'spikes', tipMat: toothM, name: 'otTent_' + sx });
+      const tn = K.makeCurvedTentacle([[0, 0, 0], [sx * 0.56, 0.24, 0.42], [sx * 1.12, -0.06, 0.98], [sx * 1.44, 0.26, 1.48]], 0.13, 0.048, hide, { tip: 'spikes', tipMat: toothM, name: 'otTent_' + sx });
       tn.position.set(sx * 0.85, 1.05, 0.38); rig.body.add(tn); rig.tentacles.push(tn);
     }
     return K.finalize(rig, "Large");
   };
 
-  // 269: Owlbear — ICONIC hulking feathered brown bear body + owl beak head with ear tufts + feathered arms & giant claws!
-  M["Owlbear"] = (K) => K.buildHumanoid({
-    name: "Owlbear", size: "Large", headType: "beak", earTufts: true,
-    skinColor: 0x6e4e34, armorColor: 0x5c3e26, clothColor: 0x8c6c4a, accentColor: 0xdca838, eyeColor: 0xffaa18,
-    hunch: 0.22, bellyBulge: true, bareArms: true, armEnd: "claw", footEnd: "paw",
-    width: 1.48, heightMul: 1.06,
-    extraFn: (rig, torso) => {
-      // Layered owl feather ruff around shoulders & forearms
-      const ruff = K.mat(0x886442, { rough: 0.88 });
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2;
-        K.add(torso, K.G.cone(0.16, 0.42, 5), ruff, [Math.cos(ang) * 0.44, 0.78, Math.sin(ang) * 0.38], [0.4, 0, -Math.cos(ang) * 0.5]);
+  // 269: Owlbear — REBUILT hulking hunched feathered predator-brute: proportioned dark horn hooked beak, curved raptor brow, swept ear tufts, layered chest/arm feathers & heavy bear talons!
+  M["Owlbear"] = (K) => {
+    const rig = K.createRig("Owlbear");
+    const fur = K.mat(0x523722, { rough: 0.88, tex: 'fur', bumpScale: 0.024 });
+    const featherDark = K.mat(0x5c3e24, { rough: 0.84, tex: 'feathers', bumpScale: 0.022 });
+    const featherMid = K.mat(0x735234, { rough: 0.84, tex: 'feathers', bumpScale: 0.020 });
+    const featherBreast = K.mat(0x886442, { rough: 0.82, tex: 'feathers', bumpScale: 0.018 });
+    const beakM = K.mat(0x3a3228, { rough: 0.28, metal: 0.14, tex: 'bone' });
+    const talonM = K.mat(0x1e1814, { rough: 0.30, tex: 'bone' });
+    const eyeM = K.mat(0xffaa14, { emissive: 0xff7700, emissiveIntensity: 1.05, rough: 0.10, tex: 'none' });
+
+    const lL = K.makeLimb(0.92, 0.24, 0.16, fur, { smoothLeg: true, end: 'paw', clawMat: talonM, haunch: true, bendZ: -0.10, name: 'leftLeg' });
+    const lR = K.makeLimb(0.92, 0.24, 0.16, fur, { smoothLeg: true, end: 'paw', clawMat: talonM, haunch: true, bendZ: -0.10, name: 'rightLeg' });
+    lL.position.set(-0.38, 0.92, -0.06); lR.position.set(0.38, 0.92, -0.06);
+    rig.body.add(lL, lR); rig.leftLeg = lL; rig.rightLeg = lR;
+
+    const torso = K.grp('torso');
+    torso.position.set(0, 0.90, 0);
+    torso.rotation.x = 0.26;
+    rig.body.add(torso);
+
+    const chestGeo = K.paintVerts(K.lathe([
+      [0.01, 0.0], [0.36, 0.08], [0.42, 0.32], [0.54, 0.62], [0.68, 0.92], [0.62, 1.12], [0.32, 1.24], [0.01, 1.28]
+    ], 11, { squashZ: 0.86 }), { top: 0xffffff, bot: 0x8c7c6e, inPlace: true });
+    K.add(torso, chestGeo, fur, [0, 0, 0]);
+    K.add(torso, K.G.sphere(0.56, 10, 7), featherDark, [0, 0.94, -0.10], null, [1.26, 0.78, 0.95]);
+    // Overlapping rounded owl-plumage chest scallops shingled smoothly downward along the chest contour (NEVER reads as teeth!)
+    for (let row = 0; row < 3; row++) {
+      const count = 6 - row;
+      const matRow = row === 0 ? featherDark : (row === 1 ? featherMid : featherBreast);
+      for (let i = 0; i < count; i++) {
+        const ang = ((i / (count - 1)) - 0.5) * (1.75 - row * 0.22);
+        K.add(torso, K.G.featherPlume(), matRow,
+          [Math.sin(ang) * (0.48 - row * 0.05), 1.04 - row * 0.22, Math.cos(ang) * (0.46 - row * 0.04) + 0.02],
+          [-0.16, ang, Math.PI], [0.68, 0.42, 0.55]);
       }
     }
-  });
 
-  // 270: Primeval Owlbear — colossal ancient snowy-and-umber horned-owl grizzly with wide feathered crest & mossy back!
-  M["Primeval Owlbear"] = (K) => K.buildHumanoid({
-    name: "Primeval Owlbear", size: "Huge", headType: "beak", earTufts: true, crest: true,
-    skinColor: 0x4c423a, armorColor: 0x3c342e, clothColor: 0xd8d2c4, accentColor: 0xe6b432, eyeColor: 0xffdd22,
-    hunch: 0.26, bellyBulge: true, bareArms: true, armEnd: "claw", footEnd: "paw",
-    wings: "feathered", wingSpan: 1.55, wingColor: 0xc2b8a8, width: 1.66, heightMul: 1.18,
-    extraFn: (rig, torso) => {
-      const moss = K.mat(0x466a34, { rough: 0.92 });
-      K.add(torso, K.G.dod(0.45, 0), moss, [0, 0.85, -0.35], null, [1.4, 0.7, 0.9]);
+    const aL = K.makeLimb(1.12, 0.23, 0.14, fur, { lowerMat: featherDark, end: 'claw', clawMat: talonM, haunch: true, restRot: [0.05, 0, 0.22], name: 'leftArm' });
+    const aR = K.makeLimb(1.12, 0.23, 0.14, fur, { lowerMat: featherDark, end: 'claw', clawMat: talonM, haunch: true, restRot: [0.05, 0, -0.22], name: 'rightArm' });
+    aL.position.set(-0.68, 1.04, 0.06); aR.position.set(0.68, 1.04, 0.06);
+    for (let f = 0; f < 3; f++) {
+      K.add(aL.userData.poseGroup, K.G.featherBlade(), featherBreast, [-0.14, -0.42 - f * 0.20, -0.06], [-0.4, -0.3, -2.2], [0.42, 0.42, 0.35]);
+      K.add(aR.userData.poseGroup, K.G.featherBlade(), featherBreast, [0.14, -0.42 - f * 0.20, -0.06], [-0.4, 0.3, 2.2], [0.42, 0.42, 0.35]);
     }
-  });
+    torso.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
+
+    // Fierce horned-owl head with PROPORTIONED dark horn hooked beak & swept-back ear tufts!
+    const { head, jaw } = K.makeBeakedHead({
+      scale: 1.04, skinMat: featherDark, beakMat: beakM, eyeMat: eyeM,
+      earTufts: true, crestMat: featherBreast, beakLen: 0.96
+    });
+    head.position.set(0, 1.24, 0.22);
+    torso.add(head); rig.head = head; rig.jaw = jaw;
+    return K.finalize(rig, "Large");
+  };
+
+  // 270: Primeval Owlbear — colossal ancient snowy-and-umber apex horned-owl grizzly with mossy ridge back, dark hooked beak & feathered wing-arms!
+  M["Primeval Owlbear"] = (K) => {
+    const rig = K.createRig("Primeval Owlbear");
+    const fur = K.mat(0x3a322c, { rough: 0.90, tex: 'fur', bumpScale: 0.025 });
+    const snowy = K.mat(0xd4cec0, { rough: 0.82, tex: 'feathers', bumpScale: 0.022 });
+    const moss = K.mat(0x3e622e, { rough: 0.92, tex: 'stone' });
+    const beakM = K.mat(0x302a24, { rough: 0.26, metal: 0.16, tex: 'bone' });
+    const talonM = K.mat(0x181412, { rough: 0.28, tex: 'bone' });
+    const eyeM = K.mat(0xffdd22, { emissive: 0xffaa00, emissiveIntensity: 1.15, rough: 0.10, tex: 'none' });
+
+    const lL = K.makeLimb(1.04, 0.28, 0.18, fur, { smoothLeg: true, end: 'paw', clawMat: talonM, haunch: true, bendZ: -0.10, name: 'leftLeg' });
+    const lR = K.makeLimb(1.04, 0.28, 0.18, fur, { smoothLeg: true, end: 'paw', clawMat: talonM, haunch: true, bendZ: -0.10, name: 'rightLeg' });
+    lL.position.set(-0.46, 1.04, -0.08); lR.position.set(0.46, 1.04, -0.08);
+    rig.body.add(lL, lR); rig.leftLeg = lL; rig.rightLeg = lR;
+
+    const torso = K.grp('torso');
+    torso.position.set(0, 1.02, 0); torso.rotation.x = 0.28;
+    rig.body.add(torso);
+    const chestGeo = K.paintVerts(K.lathe([
+      [0.01, 0.0], [0.42, 0.10], [0.50, 0.38], [0.64, 0.72], [0.80, 1.06], [0.72, 1.28], [0.38, 1.42], [0.01, 1.46]
+    ], 11, { squashZ: 0.88 }), { top: 0xffffff, bot: 0x827c78, inPlace: true });
+    K.add(torso, chestGeo, fur);
+    K.add(torso, K.G.foliageClump(0.55), moss, [0, 1.12, -0.32], null, [1.45, 0.75, 0.95]);
+    for (let i = 0; i < 6; i++) {
+      const ang = ((i / 5) - 0.5) * 1.75;
+      K.add(torso, K.G.featherPlume(), snowy, [Math.sin(ang) * 0.54, 1.14, Math.cos(ang) * 0.52 + 0.04], [-0.18, ang, Math.PI], [0.78, 0.48, 0.62]);
+    }
+
+    const aL = K.makeLimb(1.28, 0.27, 0.16, fur, { lowerMat: snowy, end: 'claw', clawMat: talonM, haunch: true, restRot: [0.05, 0, 0.24], name: 'leftArm' });
+    const aR = K.makeLimb(1.28, 0.27, 0.16, fur, { lowerMat: snowy, end: 'claw', clawMat: talonM, haunch: true, restRot: [0.05, 0, -0.24], name: 'rightArm' });
+    aL.position.set(-0.78, 1.18, 0.08); aR.position.set(0.78, 1.18, 0.08);
+    torso.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
+
+    const wL = K.makeWing('feathered', 1.65, 0.92, fur, snowy, -1, [0.14, 0.28, 0]);
+    const wR = K.makeWing('feathered', 1.65, 0.92, fur, snowy, 1, [0.14, -0.28, 0]);
+    wL.position.set(-0.42, 1.12, -0.26); wR.position.set(0.42, 1.12, -0.26);
+    torso.add(wL, wR); rig.leftWing = wL; rig.rightWing = wR;
+
+    const { head, jaw } = K.makeBeakedHead({
+      scale: 1.16, skinMat: snowy, beakMat: beakM, eyeMat: eyeM,
+      earTufts: true, crest: true, crestMat: fur, beakLen: 1.02
+    });
+    head.position.set(0, 1.40, 0.26);
+    torso.add(head); rig.head = head; rig.jaw = jaw;
+    return K.finalize(rig, "Huge");
+  };
 
 })(window);

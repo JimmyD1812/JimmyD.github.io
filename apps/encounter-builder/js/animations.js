@@ -37,6 +37,10 @@
       return DMG_COLORS[dmgType] || DMG_COLORS.physical;
     }
 
+    function wallNow() {
+      return (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) * 0.001;
+    }
+
     /* ---- Build a 3D PNG Standee Token for Custom / Override Monsters ---- */
     function buildPngToken(dataUrl, sizeCategory, pngMeta) {
       const targetH = (global.ThreeKit && global.ThreeKit.SIZE_TARGET_HEIGHT[sizeCategory]) || 1.92;
@@ -171,11 +175,14 @@
         conditions: [],
         isDead: false,
         deathProgress: 0,
+        deathStartWall: 0,
         flinchTimer: 0,
+        flinchStartWall: 0,
         entrance: opts.skipEntrance ? null : {
           style: opts.entrance || 'stalk',
           t: 0,
-          dur: opts.bossMode ? 1.65 : 1.15
+          dur: opts.bossMode ? 1.65 : 1.15,
+          startWall: wallNow()
         },
         action: null,
         fleeing: false
@@ -209,7 +216,7 @@
         actor.root.position.set(p.x, p.y - h - 0.6, p.z);
         spawnShockwave(p, 0x8a7254, actor.rig.radius * 1.4, 1.0);
       } else if (style === 'drop' || style === 'fly_in') {
-        actor.root.position.set(p.x, p.y + (style === 'fly_in' ? 3.4 : 4.6), p.z - (style === 'fly_in' ? 4.0 : 0));
+        actor.root.position.set(p.x, p.y + (style === 'fly_in' ? 6.5 : 8.5), p.z - (style === 'fly_in' ? 4.0 : 0));
       } else if (style === 'burst') {
         actor.root.position.copy(p);
         actor.root.scale.setScalar(0.05);
@@ -229,7 +236,7 @@
 
       if (type === 'flee') {
         actor.fleeing = true;
-        actor.action = { type: 'flee', dmgColor: color, t: 0, dur: 1.25, vfxSpawned: false };
+        actor.action = { type: 'flee', dmgColor: color, t: 0, dur: 1.25, startWall: wallNow(), vfxSpawned: false };
         return;
       }
 
@@ -246,6 +253,7 @@
         label: label || type,
         t: 0,
         dur: durMap[type] || 0.9,
+        startWall: wallNow(),
         vfxSpawned: false
       };
     }
@@ -254,6 +262,7 @@
       const actor = actors.get(id);
       if (!actor) return;
       actor.flinchTimer = 0.48;
+      actor.flinchStartWall = wallNow();
       const p = actor.root.position.clone();
       p.y += (actor.rig.height || 1.8) * 0.55;
       spawnBurst(p, 0xff2222, 12, 0.9);
@@ -265,6 +274,7 @@
       if (!actor || actor.isDead) return;
       actor.isDead = true;
       actor.deathProgress = 0.001;
+      actor.deathStartWall = wallNow();
       const p = actor.root.position.clone();
       p.y += (actor.rig.height || 1.8) * 0.4;
       spawnBurst(p, 0xff5a1f, 26, 1.4);
@@ -478,11 +488,10 @@
 
     /* ---- Main Frame Update Loop ---- */
     function update(dt, elapsed, camera) {
-      const safeDt = Math.min(dt, 0.05);
-      // Wall-clock dt for timed sequences (entrance/death/action): capped at
-      // 1s so a long backgrounding completes the sequence instead of
-      // replaying it in slow motion frame by frame.
-      const wallDt = Math.min(dt, 1.0);
+      // Wall-clock timing so entrances, attacks, death, flinch, and VFX stay real-time even at low FPS or after backgrounded tabs (even if caller clamps dt)
+      const nowSec = wallNow();
+      const realDt = Math.max(0, dt || 0);
+      const safeDt = Math.min(realDt, 0.05);
 
       actors.forEach(actor => {
         const rig = actor.rig;
@@ -497,9 +506,9 @@
           rig.cardHolder.rotation.y = Math.atan2(dx, dz) - actor.root.rotation.y;
         }
 
-        // 2. Entrance Animation
+        // 2. Entrance Animation (wall-clock real-time)
         if (actor.entrance) {
-          actor.entrance.t += wallDt;
+          actor.entrance.t = Math.max(actor.entrance.t + realDt, nowSec - actor.entrance.startWall);
           const u = Math.min(1, actor.entrance.t / actor.entrance.dur);
           const ease = 1 - Math.pow(1 - u, 3);
           const p = actor.targetPos;
@@ -510,7 +519,7 @@
           } else if (actor.entrance.style === 'emerge') {
             actor.root.position.set(p.x, p.y - (h + 0.6) * (1 - ease), p.z);
           } else if (actor.entrance.style === 'drop' || actor.entrance.style === 'fly_in') {
-            const startY = actor.entrance.style === 'fly_in' ? 3.4 : 4.6;
+            const startY = actor.entrance.style === 'fly_in' ? 6.5 : 8.5;
             const startZ = actor.entrance.style === 'fly_in' ? -4.0 : 0;
             actor.root.position.set(p.x, p.y + startY * (1 - ease), p.z + startZ * (1 - ease));
             if (u >= 1) {
@@ -534,9 +543,9 @@
           }
         }
 
-        // 3. Death Collapse & Ember Dissolve
+        // 3. Death Collapse & Ember Dissolve (wall-clock real-time)
         if (actor.isDead) {
-          actor.deathProgress = Math.min(1.6, actor.deathProgress + wallDt * 0.72);
+          actor.deathProgress = Math.min(1.6, Math.max(actor.deathProgress + realDt * 0.72, (nowSec - actor.deathStartWall) * 0.72));
           const d = actor.deathProgress;
           const fall = Math.min(1, d * 1.5);
           actor.root.rotation.x = -Math.PI * 0.48 * fall;
@@ -616,9 +625,9 @@
           }
         }
 
-        // 6. Active Attack / Action Animation
+        // 6. Active Attack / Action Animation (wall-clock real-time)
         if (actor.action) {
-          actor.action.t += wallDt;
+          actor.action.t = Math.max(actor.action.t + realDt, nowSec - actor.action.startWall);
           const u = Math.min(1, actor.action.t / actor.action.dur);
           const act = actor.action;
           const h = rig.height || 1.9;
@@ -774,9 +783,9 @@
           }
         });
 
-        // 8. Damage Flinch & Condition Material Tints
+        // 8. Damage Flinch & Condition Material Tints (wall-clock real-time)
         if (actor.flinchTimer > 0) {
-          actor.flinchTimer = Math.max(0, actor.flinchTimer - safeDt);
+          actor.flinchTimer = Math.max(0, Math.min(actor.flinchTimer - realDt, 0.48 - (nowSec - actor.flinchStartWall)));
           const f = actor.flinchTimer / 0.48;
           rig.body.position.z -= Math.sin(f * Math.PI) * 0.35;
           rig.body.rotation.x -= Math.sin(f * Math.PI) * 0.22;
@@ -812,12 +821,18 @@
             }
           });
         }
+
+        // 8b. Opt-in per-model live animation hook (e.g. elemental flame flicker, tornado spin, wave ripple)
+        if (typeof rig.onUpdate === 'function' && !frozen && actor.flinchTimer <= 0 && !conds.has('Petrified')) {
+          rig.onUpdate(t, realDt, actor);
+        }
       });
 
-      // 9. Update temporary VFX
+      // 9. Update temporary VFX (wall-clock real-time)
       for (let i = vfxList.length - 1; i >= 0; i--) {
         const v = vfxList[i];
-        v.t += safeDt;
+        if (v.startWall === undefined) v.startWall = nowSec;
+        v.t = Math.max(v.t + realDt, nowSec - v.startWall);
         const u = Math.min(1, v.t / v.dur);
         if (v.kind === 'slash') {
           v.mesh.rotation.z += safeDt * 11;

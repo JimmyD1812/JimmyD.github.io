@@ -48,31 +48,29 @@
     wings: "feathered", wingSpan: 2.35, wingColor: 0x2c3c2e, tailSegs: 4, tailTip: "fin"
   });
 
-  // 276: Phase Spider — giant shimmering blue-white ethereal eight-legged arachnid with glowing fangs!
+  // 276: Phase Spider — giant shimmering blue-white ethereal eight-legged arachnid with sculpted carapace, curved jointed legs & venomous fangs!
   M["Phase Spider"] = (K) => {
     const rig = K.createRig("Phase Spider");
-    const chit = K.mat(0x3a649c, { rough: 0.32, metal: 0.25, emissive: 0x1a3866, emissiveIntensity: 0.35 });
-    const pale = K.mat(0xcce8ff, { rough: 0.25, emissive: 0x55aaff, emissiveIntensity: 0.55 });
-    const eyeM = K.mat(0x66ffff, { emissive: 0x33eeff, emissiveIntensity: 1.0 });
-    // Huge spider abdomen + cephalothorax
-    K.add(rig.body, K.G.sphere(0.78, 12, 9), chit, [0, 0.92, -0.78], null, [1.05, 0.88, 1.32]);
-    K.add(rig.body, K.G.box(0.45, 0.14, 0.95), pale, [0, 1.56, -0.78]);
-    const head = K.grp('head'); head.position.set(0, 0.82, 0.35);
-    K.add(head, K.G.sphere(0.48, 10, 8), chit, [0, 0, 0]);
+    const chit = K.mat(0x32609c, { rough: 0.24, metal: 0.32, emissive: 0x163866, emissiveIntensity: 0.4 });
+    const pale = K.mat(0xd4ecff, { rough: 0.18, emissive: 0x55aaff, emissiveIntensity: 0.6 });
+    const eyeM = K.mat(0x66ffff, { emissive: 0x33eeff, emissiveIntensity: 1.15 });
+    K.add(rig.body, K.G.domedShell(0.78), chit, [0, 0.94, -0.78], null, [1.05, 0.90, 1.35]);
+    K.add(rig.body, K.G.featherBlade(), pale, [0, 1.54, -0.78], [Math.PI / 2, 0, 0], [0.85, 1.15, 0.45]);
+    const head = K.grp('head'); head.position.set(0, 0.84, 0.36);
+    K.add(head, K.G.domedShell(0.46), chit, [0, 0, 0]);
     for (let i = 0; i < 6; i++) {
-      K.add(head, K.G.sphere(0.055, 6, 5), eyeM, [(i - 2.5) * 0.11, 0.12 + (i % 2) * 0.08, 0.44]);
+      K.addDetailedEye(head, 0.062, eyeM, [(i - 2.5) * 0.11, 0.12 + (i % 2) * 0.08, 0.44], { noPupil: true });
     }
     const jaw = K.grp('jaw'); jaw.position.set(0, -0.14, 0.38);
-    K.add(jaw, K.G.cone(0.07, 0.34, 5), pale, [-0.14, -0.10, 0.12], [2.8, 0, 0]);
-    K.add(jaw, K.G.cone(0.07, 0.34, 5), pale, [0.14, -0.10, 0.12], [2.8, 0, 0]);
+    K.addCurvedHorn(jaw, 'forward', 0.36, 0.055, pale, [-0.14, -0.02, 0.02], -1);
+    K.addCurvedHorn(jaw, 'forward', 0.36, 0.055, pale, [0.14, -0.02, 0.02], 1);
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
-    // 8 articulated spider legs!
     for (let i = 0; i < 4; i++) {
       for (const sx of [-1, 1]) {
         const sp = K.grp(`psLeg_${i}_${sx}`);
-        sp.position.set(sx * 0.42, 0.82, 0.25 - i * 0.36);
-        K.add(sp, K.G.cyl(0.06, 0.075, 0.95, 6), chit, [sx * 0.42, 0.24, 0], [0, 0, -sx * 1.1]);
-        K.add(sp, K.G.cyl(0.025, 0.06, 1.18, 6), pale, [sx * 0.88, -0.28, 0], [0, 0, sx * 0.22]);
+        sp.position.set(sx * 0.40, 0.84, 0.25 - i * 0.36);
+        const lg = K.taperTube([[0, 0, 0], [sx * 0.62, 0.48, 0.06], [sx * 1.05, -0.78, 0.02]], 0.082, 0.022, 8, 12);
+        K.add(sp, lg, i % 2 === 0 ? chit : pale);
         rig.body.add(sp); rig.extraLegs.push(sp);
       }
     }
@@ -127,12 +125,21 @@
     tail: true, tailSpines: true, tailTip: "spikes", width: 1.42, heightMul: 1.24
   });
 
-  // 282: Pixie — delicate glowing emerald-clad woodland sprite with huge iridescent butterfly wings & star-wand
+  // 282: Pixie — jewel-like glowing emerald-clad woodland sprite with huge iridescent butterfly wings, golden fairy-dust ring & star-wand!
   M["Pixie"] = (K) => K.buildHumanoid({
-    name: "Pixie", size: "Tiny", skinColor: 0xf0d2bc, armorColor: 0x48a84c, clothColor: 0x36883e,
-    accentColor: 0xffee66, eyeColor: 0x77ffaa, hairColor: 0xf4cc50, ears: "pointed", lowerBody: "robe",
-    wings: "insect", wingSpan: 2.2, wingColor: 0x99ffdd, wingGlow: 0x55ddbb,
-    rightWeapon: "wand", weaponColor: 0xffee66, weaponGlow: 0xffcc22, floating: true, flyHeight: 0.72, width: 0.80, heightMul: 0.88
+    name: "Pixie", size: "Tiny", skinColor: 0xf4d6c0, armorColor: 0x3eb84e, clothColor: 0x268838,
+    accentColor: 0xffee66, eyeColor: 0x77ffaa, hairColor: 0xf8d24c, ears: "pointed", lowerBody: "robe",
+    wings: "insect", wingSpan: 2.55, wingColor: 0x88ffee, wingGlow: 0x44eebb,
+    rightWeapon: "wand", weaponColor: 0xffee66, weaponGlow: 0xffcc22, floating: true, flyHeight: 0.42,
+    width: 0.86, heightMul: 0.92, headScale: 1.18,
+    extraFn: (rig, torso) => {
+      const dust = K.mat(0xffee77, { emissive: 0xffcc22, emissiveIntensity: 1.25, tex: 'none' });
+      K.add(torso, K.G.torus(0.68, 0.022, 5, 16), dust, [0, 0.52, 0], [Math.PI * 0.44, 0.25, 0]);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        K.add(torso, K.G.oct(0.055, 0), dust, [Math.cos(a) * 0.72, 0.52 + (i % 2) * 0.24, Math.sin(a) * 0.72]);
+      }
+    }
   });
 
   // 283: Pixie Wonderbringer — radiant crowned fey-archmage pixie with shimmering magenta-gold wings & prism orb
@@ -207,32 +214,27 @@
     hornStyle: "swept", hornLen: 0.55, tailMul: 1.45, tailTip: "stinger"
   });
 
-  // 290: Purple Worm — COLOSSAL armored violet subterranean leviathan bursting from the earth with circular lamprey-fang maw & venomous tail stinger!
+  // 290: Purple Worm — COLOSSAL sculpted ringed subterranean leviathan arching smoothly from the earth with concentric lamprey fang-gullet & stinger!
   M["Purple Worm"] = (K) => {
     const rig = K.createRig("Purple Worm");
-    const hide = K.mat(0x5c2c6e, { rough: 0.55 });
-    const ringM = K.mat(0x3e1a4e, { rough: 0.42, metal: 0.2 });
-    const gum = K.mat(0x881c30, { rough: 0.35 });
-    const toothM = K.mat(0xf0e6ce, { rough: 0.3 });
-    // Towering rearing segmented worm arch
-    for (let i = 0; i < 9; i++) {
-      const y = 0.55 + Math.sin((i / 8) * Math.PI * 0.85) * 2.45;
-      const z = -1.6 + i * 0.42;
-      const r = 0.72 + Math.sin((i / 8) * Math.PI) * 0.25;
-      K.add(rig.body, K.G.sphere(r, 12, 9), hide, [0, y, z]);
-      K.add(rig.body, K.G.torus(r * 0.96, 0.08, 6, 16), ringM, [0, y, z], [0.4, 0, 0]);
-    }
-    // Giant circular toothed gullet maw!
-    const head = K.grp('head'); head.position.set(0, 2.25, 2.05);
-    K.add(head, K.G.cyl(0.82, 0.75, 0.65, 14), hide, [0, 0, 0], [Math.PI / 2, 0, 0]);
-    K.add(head, K.G.cyl(0.64, 0.64, 0.15, 12), gum, [0, 0, 0.30], [Math.PI / 2, 0, 0]);
-    for (let i = 0; i < 12; i++) {
-      const ang = (i / 12) * Math.PI * 2;
-      K.add(head, K.G.cone(0.09, 0.36, 4), toothM, [Math.cos(ang) * 0.56, Math.sin(ang) * 0.56, 0.42], [Math.PI / 2, 0, 0]);
+    const hide = K.mat(0x5c2872, { rough: 0.44, metal: 0.16 });
+    const ringM = K.mat(0x3a144e, { rough: 0.34, metal: 0.26 });
+    const gum = K.mat(0x8c1830, { rough: 0.30 });
+    const toothM = K.mat(0xf4ead2, { rough: 0.24 });
+    const archGeo = K.taperTube([
+      [0, 0.45, -1.75], [0, 1.45, -0.85], [0, 2.85, 0.15], [0, 3.05, 1.25], [0, 2.30, 2.02]
+    ], 0.62, 0.82, 16, 28, { rings: 14, ringAmp: 0.07 });
+    K.add(rig.body, archGeo, hide);
+    const head = K.grp('head'); head.position.set(0, 2.28, 2.05);
+    K.add(head, K.G.torus(0.76, 0.18, 10, 20), ringM, [0, 0, 0.08]);
+    K.add(head, K.G.cyl(0.66, 0.66, 0.18, 16), gum, [0, 0, 0.16], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2;
+      K.add(head, K.G.cone(0.085, 0.42, 6), toothM, [Math.cos(ang) * 0.58, Math.sin(ang) * 0.58, 0.38], [Math.PI / 2, 0, 0]);
     }
     rig.body.add(head); rig.head = head; rig.jaw = head;
-    const tail = K.makeChain(5, 0.52, 0.14, 0.55, hide, { dir: [0, 0.25, -1], rings: true, spineMat: ringM, tip: 'stinger', tipMat: toothM, name: 'tail' });
-    tail.position.set(0, 0.65, -1.75); rig.body.add(tail); rig.tail = tail;
+    const tail = K.makeChain(5, 0.52, 0.14, 0.56, hide, { dir: [0, 0.25, -1], rings: true, spineMat: ringM, tip: 'stinger', tipMat: toothM, name: 'tail' });
+    tail.position.set(0, 0.58, -1.75); rig.body.add(tail); rig.tail = tail;
     return K.finalize(rig, "Gargantuan");
   };
 
@@ -301,47 +303,108 @@
     spineCount: 10, spineHeight: 1.45, widthMul: 1.26, tailTip: "spikes"
   });
 
-  // 299: Young Remorhaz — sleek icy-blue polar centipede with glowing red-hot dorsal heat-fins & mandibles
+  // 299: Young Remorhaz — REBUILT sleek segmented arctic heat-centipede with articulated carapace, glowing magma dorsal sails, flank legs & mandibles!
   M["Young Remorhaz"] = (K) => {
     const rig = K.createRig("Young Remorhaz");
-    const iceBlue = K.mat(0x3a7ca4, { rough: 0.35, metal: 0.25 });
-    const furnace = K.mat(0xff5514, { emissive: 0xff3300, emissiveIntensity: 1.1 });
-    const eyeM = K.mat(0xffee33, { emissive: 0xffaa00, emissiveIntensity: 0.9 });
-    for (let i = 0; i < 6; i++) {
-      const z = 1.0 - i * 0.44;
-      const y = 0.45 + (i < 2 ? (2 - i) * 0.26 : 0);
-      K.add(rig.body, K.G.sphere(0.36 - i * 0.02, 9, 7), iceBlue, [0, y, z]);
-      K.add(rig.body, K.G.box(0.55, 0.22, 0.12), furnace, [0, y + 0.32, z], [-0.25, 0, 0]);
-      for (const sx of [-1, 1]) {
-        const lg = K.makeLimb(0.42, 0.055, 0.03, iceBlue, { end: 'claw', name: `yrLeg_${i}_${sx}` });
-        lg.position.set(sx * 0.34, y - 0.08, z); rig.body.add(lg); rig.extraLegs.push(lg);
+    const iceBlue = K.mat(0x34749c, { rough: 0.32, metal: 0.28, tex: 'chitin', bumpScale: 0.024 });
+    const bellyIce = K.mat(0x7cb0cc, { rough: 0.38, metal: 0.18, tex: 'scalesFine' });
+    const furnace = K.mat(0xff5814, { emissive: 0xff3400, emissiveIntensity: 1.22, rough: 0.25, tex: 'none' });
+    const eyeM = K.mat(0xffee33, { emissive: 0xffaa00, emissiveIntensity: 1.05, tex: 'none' });
+
+    // Sinuous rearing segmented centipede trunk + articulated tail
+    const segPts = [
+      [0, 1.24, 0.96], [0, 0.92, 0.68], [0, 0.54, 0.36], [0, 0.36, -0.02], [0, 0.34, -0.44], [0, 0.32, -0.84]
+    ];
+    K.add(rig.body, K.taperTube(segPts, 0.30, 0.22, 8, 12, { rings: 6, ringAmp: 0.10 }), iceBlue);
+    segPts.forEach(([x, y, z], i) => {
+      const r = 0.31 - i * 0.015;
+      // Armored dorsal carapace plate + glowing orange furnace heat-fin!
+      K.add(rig.body, K.G.cyl(r * 0.95, r * 1.08, 0.24, 7), iceBlue, [x, y + 0.04, z], [Math.PI / 2 - (i < 2 ? 0.55 : 0), 0, 0], [1.18, 1.0, 0.78]);
+      K.add(rig.body, K.G.featherBlade(), furnace, [x, y + r * 0.85, z - 0.04], [-0.45 - (i < 2 ? 0.35 : 0), Math.PI / 2, 0], [0.36, 0.46, 0.40]);
+      if (i >= 1) {
+        for (const sx of [-1, 1]) {
+          K.add(rig.body, K.taperTube([[0, 0, 0], [sx * 0.28, 0.08, 0.04], [sx * 0.44, -0.34, 0.06]], 0.048, 0.014, 4, 5), bellyIce, [sx * r * 0.85, y - 0.04, z]);
+        }
       }
+    });
+    const tail = K.makeChain(4, 0.20, 0.04, 0.30, iceBlue, { dir: [0, -0.04, -1], spines: true, spineMat: furnace, tip: 'spikes', tipMat: furnace, name: 'tail' });
+    tail.position.set(0, 0.32, -0.88);
+    rig.body.add(tail); rig.tail = tail;
+
+    // Wide armored insectoid-centipede head with mandibles & glowing furnace crest!
+    const { head, jaw } = K.makeJawedHead({ scale: 0.62, skinMat: iceBlue, accentMat: furnace, eyeMat: eyeM, snoutLen: 0.54, hornStyle: 'none' });
+    head.position.set(0, 1.32, 1.02);
+    for (const sx of [-1, 1]) {
+      K.add(jaw, K.taperTube([[sx * 0.14, 0.02, 0.16], [sx * 0.26, 0.00, 0.36], [sx * 0.12, -0.02, 0.52]], 0.048, 0.012, 4, 5), bellyIce);
+      K.add(head, K.taperTube([[sx * 0.16, 0.16, 0.08], [sx * 0.34, 0.28, -0.14], [sx * 0.42, 0.22, -0.38]], 0.028, 0.008, 4, 5), furnace);
     }
-    const { head, jaw } = K.makeJawedHead({ scale: 0.68, skinMat: iceBlue, accentMat: furnace, eyeMat: eyeM, snoutLen: 0.68, hornStyle: 'brassPlates' });
-    head.position.set(0, 1.18, 1.32); rig.body.add(head); rig.head = head; rig.jaw = jaw;
+    rig.body.add(head); rig.head = head; rig.jaw = jaw;
+    rig.onUpdate = (t) => { furnace.emissiveIntensity = 1.15 + Math.sin(t * 4.5) * 0.25; };
     return K.finalize(rig, "Large");
   };
 
-  // 300: Remorhaz — HUGE towering arctic heat-centipede with flared cobra-like icy hood, glowing magma back-sails & jagged mandibles!
+  // 300: Remorhaz — REBUILT HUGE towering arctic furnace-centipede: 9 articulated chitin segments, 8 pairs of sharp legs, glowing molten dorsal heat-plates, flared armored chevron hood & serrated mandibles (NO blue ball!)
   M["Remorhaz"] = (K) => {
     const rig = K.createRig("Remorhaz");
-    const iceBlue = K.mat(0x286894, { rough: 0.32, metal: 0.3 });
-    const furnace = K.mat(0xff440c, { emissive: 0xff2800, emissiveIntensity: 1.3 });
-    const eyeM = K.mat(0xffee44, { emissive: 0xffbb00, emissiveIntensity: 1.0 });
-    for (let i = 0; i < 8; i++) {
-      const z = 1.4 - i * 0.48;
-      const y = 0.52 + (i < 3 ? (3 - i) * 0.38 : 0);
-      K.add(rig.body, K.G.sphere(0.48 - i * 0.025, 10, 8), iceBlue, [0, y, z]);
-      K.add(rig.body, K.G.cone(0.24, 0.72, 4), furnace, [0, y + 0.56, z], [-0.3, 0, 0], [1.4, 1, 0.35]);
-      for (const sx of [-1, 1]) {
-        const lg = K.makeLimb(0.54, 0.075, 0.04, iceBlue, { end: 'claw', name: `rLeg_${i}_${sx}` });
-        lg.position.set(sx * 0.46, y - 0.12, z); rig.body.add(lg); rig.extraLegs.push(lg);
+    const iceBlue = K.mat(0x26648e, { rough: 0.28, metal: 0.30, tex: 'chitin', bumpScale: 0.026 });
+    const palePlate = K.mat(0x6ea4c4, { rough: 0.34, metal: 0.24, tex: 'scalesFine' });
+    const furnace = K.mat(0xff460c, { emissive: 0xff2800, emissiveIntensity: 1.35, rough: 0.22, tex: 'none' });
+    const eyeM = K.mat(0xffee44, { emissive: 0xffbb00, emissiveIntensity: 1.10, tex: 'none' });
+
+    // Tall rearing S-curved segmented arctic centipede body!
+    const bodyPts = [
+      [0, 1.96, 1.32], [0, 1.62, 1.12], [0, 1.14, 0.88], [0, 0.68, 0.54],
+      [0, 0.48, 0.08], [0, 0.46, -0.44], [0, 0.44, -0.96], [0, 0.42, -1.46]
+    ];
+    K.add(rig.body, K.taperTube(bodyPts, 0.40, 0.28, 8, 16, { rings: 9, ringAmp: 0.12 }), iceBlue);
+
+    bodyPts.forEach(([x, y, z], i) => {
+      const r = 0.42 - i * 0.018;
+      const rearing = i < 3;
+      // Sculpted armored dorsal carapace plate on each segment
+      K.add(rig.body, K.G.cyl(r * 0.94, r * 1.10, 0.30, 8), iceBlue,
+        [x, y + 0.05, z], [Math.PI / 2 - (rearing ? 0.82 - i * 0.20 : 0.04), 0, 0], [1.22, 1.0, 0.72]);
+      // Glowing molten-orange dorsal furnace heat-sail down the entire spine!
+      K.add(rig.body, K.G.featherBlade(), furnace,
+        [x, y + (rearing ? 0.16 : r * 0.92), z - (rearing ? 0.34 : 0.04)],
+        [rearing ? -1.18 : -0.42, Math.PI / 2, 0], [0.48, 0.68 - i * 0.025, 0.52]);
+      // Flared cobra-like segmented lateral thermal hood chevrons behind the head (NOT a round blue ball!)
+      if (i === 1 || i === 2) {
+        const wHood = i === 1 ? 0.92 : 0.72;
+        for (const sx of [-1, 1]) {
+          K.add(rig.body, K.G.featherBlade(), palePlate,
+            [sx * 0.28, y + 0.06, z - 0.06], [0.18, sx * 0.35, -sx * 1.48], [0.56, wHood, 0.42]);
+          K.add(rig.body, K.G.featherBlade(), furnace,
+            [sx * 0.26, y + 0.06, z - 0.14], [0.18, sx * 0.35, -sx * 1.48], [0.36, wHood * 0.78, 0.28]);
+        }
       }
+      // Sharp articulated chitinous centipede legs along the flanks!
+      if (i >= 2) {
+        for (const sx of [-1, 1]) {
+          const leg = K.taperTube([[0, 0, 0], [sx * 0.44, 0.14, 0.06], [sx * 0.68, -0.44, 0.10]], 0.068, 0.018, 4, 5);
+          K.add(rig.body, leg, palePlate, [sx * r * 0.94, y - 0.04, z]);
+        }
+      }
+    });
+
+    // Articulated glowing-spined centipede tail!
+    const tail = K.makeChain(5, 0.28, 0.06, 0.36, iceBlue, { dir: [0, -0.02, -1], spines: true, spineMat: furnace, tip: 'spikes', tipMat: furnace, name: 'tail' });
+    tail.position.set(0, 0.42, -1.52);
+    rig.body.add(tail); rig.tail = tail;
+
+    // Fierce wide predator centipede head with 4 glowing eyes, jagged serrated mandibles & frost-antennae!
+    const { head, jaw } = K.makeJawedHead({ scale: 0.84, skinMat: iceBlue, accentMat: furnace, eyeMat: eyeM, snoutLen: 0.62, hornStyle: 'none' });
+    head.position.set(0, 2.06, 1.42);
+    for (const sx of [-1, 1]) {
+      // Secondary outer predator eyes
+      K.addDetailedEye(head, 0.056, eyeM, [sx * 0.26, 0.18, 0.10], { slit: true, side: sx, rotY: sx * 0.55, hoodMat: iceBlue, lean: true });
+      // Massive curved serrated chitin mandibles framing the lower jaw!
+      K.add(jaw, K.taperTube([[sx * 0.18, 0.02, 0.18], [sx * 0.38, 0.02, 0.48], [sx * 0.18, -0.02, 0.74]], 0.072, 0.016, 5, 6), palePlate);
+      // Swept-back sensory frost-antennae
+      K.add(head, K.taperTube([[sx * 0.18, 0.22, 0.14], [sx * 0.42, 0.40, -0.14], [sx * 0.54, 0.34, -0.52]], 0.036, 0.010, 4, 6), furnace);
     }
-    // Flared thermal hood behind head
-    K.add(rig.body, K.G.sphere(0.88, 10, 8), iceBlue, [0, 1.75, 1.38], null, [1.35, 1.0, 0.25]);
-    const { head, jaw } = K.makeJawedHead({ scale: 0.92, skinMat: iceBlue, accentMat: furnace, eyeMat: eyeM, snoutLen: 0.78, hornStyle: 'brassPlates', hornLen: 0.95 });
-    head.position.set(0, 1.92, 1.85); rig.body.add(head); rig.head = head; rig.jaw = jaw;
+    rig.body.add(head); rig.head = head; rig.jaw = jaw;
+    rig.onUpdate = (t) => { furnace.emissiveIntensity = 1.25 + Math.sin(t * 4.2) * 0.30; };
     return K.finalize(rig, "Huge");
   };
 
@@ -410,27 +473,28 @@
     return K.finalize(rig, "Gargantuan");
   };
 
-  // 305: Roper — ICONIC stony stalagmite pillar ambush predator with ONE glowing red eye, jagged mouth & SIX long grasping tendrils!
+  // 305: Roper — ICONIC craggy sculpted stalagmite predator with ONE blazing slit eye, fanged cavity maw & SIX sinuous grasping tendrils
   M["Roper"] = (K) => {
     const rig = K.createRig("Roper");
-    const stone = K.mat(0x5e5c58, { rough: 0.94 });
-    const dark = K.mat(0x3a3638, { rough: 0.9 });
-    const eyeM = K.mat(0xffcc22, { emissive: 0xff8800, emissiveIntensity: 1.0 });
-    const toothM = K.mat(0xe6dcc4, { rough: 0.4 });
-    K.add(rig.body, K.G.cone(0.88, 2.45, 9), stone, [0, 1.22, 0]);
-    const head = K.grp('head'); head.position.set(0, 1.48, 0.42);
-    K.add(head, K.G.sphere(0.18, 9, 7), eyeM, [0, 0.22, 0.08]);
+    const stone = K.mat(0x5e5c58, { rough: 0.92, flat: true });
+    const dark = K.mat(0x3a3438, { rough: 0.85 });
+    const eyeM = K.mat(0xffcc22, { emissive: 0xff8800, emissiveIntensity: 1.1 });
+    const toothM = K.mat(0xeee4cc, { rough: 0.32 });
+    const stalGeo = K.lathe([[0.95, 0], [0.88, 0.55], [0.72, 1.25], [0.46, 1.95], [0.18, 2.45], [0.01, 2.68]], 14, { pleats: 7, pleatAmp: 0.12 });
+    K.add(rig.body, stalGeo, stone);
+    const head = K.grp('head'); head.position.set(0, 1.52, 0.56);
+    K.addDetailedEye(head, 0.20, eyeM, [0, 0.22, 0.08], { slit: true });
     const jaw = K.grp('jaw'); jaw.position.set(0, -0.35, 0.12);
-    K.add(jaw, K.G.box(0.82, 0.16, 0.35), dark, [0, -0.05, 0.08]);
+    K.add(jaw, K.G.torus(0.38, 0.09, 7, 14, Math.PI), dark, [0, -0.04, 0.08], [Math.PI / 2, 0, Math.PI]);
     for (let i = -3; i <= 3; i++) {
-      K.add(head, K.G.cone(0.055, 0.18, 4), toothM, [i * 0.11, -0.22, 0.25], [Math.PI, 0, 0]);
-      K.add(jaw, K.G.cone(0.05, 0.16, 4), toothM, [i * 0.11, 0.08, 0.22]);
+      K.add(head, K.G.cone(0.052, 0.20, 5), toothM, [i * 0.11, -0.22, 0.24], [Math.PI, 0, 0]);
+      K.add(jaw, K.G.cone(0.048, 0.18, 5), toothM, [i * 0.11, 0.08, 0.22]);
     }
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
     for (let i = 0; i < 6; i++) {
       const ang = ((i - 2.5) / 3) * 1.15;
-      const tn = K.makeChain(6, 0.08, 0.025, 0.34, dark, { dir: [Math.sin(ang) * 0.72, 0.05 + (i % 2) * 0.18, Math.cos(ang) * 0.72], name: 'roperTent_' + i });
-      tn.position.set(Math.sin(ang) * 0.56, 0.95 + (i % 2) * 0.22, Math.cos(ang) * 0.56);
+      const tn = K.makeChain(6, 0.082, 0.022, 0.35, dark, { dir: [Math.sin(ang) * 0.72, 0.05 + (i % 2) * 0.18, Math.cos(ang) * 0.72], rings: true, name: 'roperTent_' + i });
+      tn.position.set(Math.sin(ang) * 0.58, 0.96 + (i % 2) * 0.22, Math.cos(ang) * 0.58);
       rig.body.add(tn); rig.tentacles.push(tn);
     }
     return K.finalize(rig, "Large");

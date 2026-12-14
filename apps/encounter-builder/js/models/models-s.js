@@ -143,25 +143,87 @@
     hornLen: 1.32, doubleHorns: true, chinSpikes: true, spineCount: 9, tailTip: "flame"
   });
 
-  // 323: Shambling Mound — hulking faceless mass of rotting bog-vines, tangled roots & crackling swamp lightning!
+  // 323: Shambling Mound — REBUILT hulking layered bog-vegetation horror: cascading moss/fern frond tiers, gnarled creeping roots, shadowed glowing eyes inside the foliage mass & heavy vine-wrapped pseudopod arms!
   M["Shambling Mound"] = (K) => {
     const rig = K.createRig("Shambling Mound");
-    const bog = K.mat(0x364c26, { rough: 0.95 });
-    const rot = K.mat(0x4c3c24, { rough: 0.95 });
-    const vine = K.mat(0x4e6e32, { rough: 0.88 });
-    const spark = K.mat(0x77ddff, { emissive: 0x44aaff, emissiveIntensity: 0.9 });
-    K.add(rig.body, K.G.dod(0.95, 1), bog, [0, 1.05, 0], null, [1.22, 1.05, 1.1]);
-    K.add(rig.body, K.G.dod(0.68, 0), rot, [0, 1.72, -0.08], null, [1.15, 0.85, 1.0]);
-    K.add(rig.body, K.G.sphere(0.10, 7, 6), spark, [-0.20, 1.68, 0.56]);
-    K.add(rig.body, K.G.sphere(0.10, 7, 6), spark, [0.20, 1.68, 0.56]);
-    for (let i = 0; i < 4; i++) {
-      const sx = i < 2 ? -1 : 1;
-      const tn = K.makeChain(5, 0.16, 0.05, 0.34, vine, { dir: [sx * 0.72, -0.1, 0.58], name: 'smVine_' + i });
-      tn.position.set(sx * 0.72, 1.35 - (i % 2) * 0.35, 0.25);
-      rig.body.add(tn); rig.tentacles.push(tn);
-      if (i === 0) rig.leftArm = tn; else if (i === 2) rig.rightArm = tn;
+    const bog = K.mat(0x283e1c, { rough: 0.94, tex: 'wood', bumpScale: 0.032 });
+    const moss = K.mat(0x3e6226, { rough: 0.90, tex: 'feathers', bumpScale: 0.026 });
+    const rot = K.mat(0x3a2e1c, { rough: 0.95, tex: 'wood', bumpScale: 0.030 });
+    const vine = K.mat(0x527a30, { rough: 0.86, tex: 'wood', bumpScale: 0.024 });
+    const hollow = K.mat(0x0c1208, { rough: 0.96, tex: 'none' });
+    const spark = K.mat(0x88eeff, { emissive: 0x44bbff, emissiveIntensity: 1.25, tex: 'none' });
+
+    // Chaotic asymmetric bog-mass core built from irregular organic moss mounds (NO uniform beehive cone!)
+    K.add(rig.body, K.G.craggyRock(0.86), bog, [0, 0.88, -0.06], [0.15, 0.4, 0.1], [1.26, 1.08, 1.10]);
+    K.add(rig.body, K.G.craggyRock(0.70), rot, [-0.34, 1.48, -0.14], [0.22, -0.5, 0.18], [1.18, 0.88, 1.04]);
+    K.add(rig.body, K.G.craggyRock(0.66), bog, [0.38, 1.54, -0.10], [-0.14, 0.7, -0.15], [1.14, 0.92, 0.98]);
+    K.add(rig.body, K.G.craggyRock(0.58), moss, [0.06, 1.94, -0.18], [0.18, 0.2, 0], [1.22, 0.72, 1.02]);
+
+    // Irregular overhanging layered moss/fern vegetation curtains draped asymmetrically down shoulders, chest & hips!
+    const frondClusters = [
+      // [x, y, z, rx, ry, rz, sx, sy, mat]
+      [-0.64, 1.82, 0.24, -0.28, -0.62, Math.PI + 0.18, 1.08, 0.92, moss],
+      [0.62, 1.88, 0.22, -0.24, 0.58, Math.PI - 0.15, 1.04, 0.96, moss],
+      [-0.22, 1.98, 0.34, -0.32, -0.18, Math.PI + 0.08, 0.92, 0.78, bog],
+      [0.28, 1.94, 0.32, -0.30, 0.24, Math.PI - 0.10, 0.96, 0.82, moss],
+      [-0.56, 1.24, 0.58, -0.18, -0.52, Math.PI + 0.14, 1.12, 0.94, bog],
+      [0.12, 1.16, 0.68, -0.22, 0.12, Math.PI - 0.06, 1.06, 0.98, moss],
+      [0.64, 1.28, 0.52, -0.16, 0.64, Math.PI - 0.18, 1.08, 0.88, rot],
+      [-0.74, 0.78, 0.42, -0.12, -0.82, Math.PI + 0.12, 1.16, 0.92, moss],
+      [0.72, 0.74, 0.44, -0.14, 0.78, Math.PI - 0.12, 1.14, 0.88, bog],
+      [-0.28, 0.66, 0.78, -0.20, -0.24, Math.PI + 0.06, 1.10, 0.82, rot],
+      [0.34, 0.62, 0.74, -0.18, 0.32, Math.PI - 0.08, 1.06, 0.80, moss],
+      [0.0, 1.72, -0.68, 0.28, Math.PI, Math.PI, 1.24, 1.08, bog],
+      [-0.58, 1.18, -0.64, 0.22, -2.35, Math.PI, 1.18, 1.02, moss],
+      [0.58, 1.14, -0.62, 0.24, 2.38, Math.PI, 1.16, 0.98, rot]
+    ];
+    frondClusters.forEach(([x, y, z, rx, ry, rz, sx, sy, m]) => {
+      K.add(rig.body, K.G.featherPlume(), m, [x, y, z], [rx, ry, rz], [sx, sy, 0.68]);
+    });
+
+    // Tangled gnarled swamp roots & overhanging creeping vines draping asymmetrically across shoulders & chest!
+    const vinePaths = [
+      [[-0.86, 0.08, 0.48], [-0.94, 0.88, 0.46], [-0.46, 1.66, 0.48], [0.22, 2.02, 0.12]],
+      [[0.88, 0.06, 0.40], [0.92, 0.96, 0.38], [0.42, 1.78, 0.38], [-0.30, 2.04, 0.04]],
+      [[-0.38, 1.92, 0.38], [-0.46, 1.18, 0.68], [-0.32, 0.42, 0.76]],
+      [[0.44, 1.88, 0.36], [0.54, 1.14, 0.64], [0.40, 0.36, 0.72]],
+      [[-0.72, 0.12, -0.68], [-0.88, 1.02, -0.48], [-0.36, 1.84, -0.22]],
+      [[0.74, 0.10, -0.64], [0.84, 1.08, -0.44], [0.32, 1.82, -0.26]]
+    ];
+    vinePaths.forEach((pts, idx) => {
+      K.add(rig.body, K.taperTube(pts, 0.11, 0.036, 5, 8), idx % 2 === 0 ? rot : vine);
+    });
+
+    // Deep shadowed foliage cavity in upper mass with eerie glowing swamp-lightning eyes peering out!
+    const head = K.grp('head'); head.position.set(0, 1.56, 0.54);
+    K.add(head, K.G.sphere(0.32, 8, 6), hollow, [0, 0, -0.06], null, [1.28, 0.68, 0.75]);
+    K.addBrowRidge(head, { scale: 1.05, mat: moss, xInner: 0.04, xMid: 0.20, xOut: 0.34, yInner: 0.14, yPeak: 0.22, yBack: 0.16, zFront: 0.22, zMid: 0.14, zBack: -0.08, rStart: 0.072, rEnd: 0.036 });
+    for (const sx of [-1, 1]) {
+      K.addDetailedEye(head, 0.082, spark, [sx * 0.18, 0.03, 0.12], { predator: true, side: sx, noPupil: true, hoodMat: bog });
     }
-    rig.head = rig.body;
+    rig.body.add(head); rig.head = head;
+
+    // Two massive heavy vine-wrapped pseudopod arms (rig.leftArm / rig.rightArm!) + 2 whipping root tendrils
+    const buildBogArm = (side, name) => {
+      const a = K.grp(name);
+      const pose = K.grp('arm_pose'); a.add(pose);
+      K.add(pose, K.taperTube([[0, 0, 0], [side * 0.34, -0.48, 0.24], [side * 0.44, -1.04, 0.56], [side * 0.36, -1.36, 0.72]], 0.26, 0.12, 6, 8), bog);
+      K.add(pose, K.taperTube([[side * 0.08, 0.08, 0.12], [side * 0.42, -0.52, 0.38], [side * 0.48, -1.16, 0.66]], 0.075, 0.032, 5, 7), vine);
+      K.add(pose, K.G.featherPlume(), moss, [side * 0.18, -0.18, 0.18], [-0.2, side * 0.6, Math.PI], [0.72, 0.62, 0.55]);
+      for (let f = -1; f <= 1; f++) {
+        K.add(pose, K.taperTube([[side * 0.36, -1.28, 0.68], [side * 0.36 + f * 0.14, -1.56, 0.84], [side * 0.36 + f * 0.18, -1.72, 0.94]], 0.055, 0.016, 4, 5), rot);
+      }
+      return a;
+    };
+    const aL = buildBogArm(-1, 'leftArm'); aL.position.set(-0.78, 1.48, 0.12);
+    const aR = buildBogArm(1, 'rightArm');  aR.position.set(0.78, 1.48, 0.12);
+    rig.body.add(aL, aR); rig.leftArm = aL; rig.rightArm = aR;
+
+    for (const sx of [-1, 1]) {
+      const tendril = K.makeCurvedTentacle([[0, 0, 0], [sx * 0.42, -0.12, 0.38], [sx * 0.76, -0.36, 0.68], [sx * 0.96, -0.18, 0.92]], 0.11, 0.025, vine, { name: 'smTendril_' + sx });
+      tendril.position.set(sx * 0.68, 0.92, 0.34);
+      rig.body.add(tendril); rig.tentacles.push(tendril);
+    }
     return K.finalize(rig, "Large");
   };
 
@@ -296,29 +358,32 @@
     floating: true, flyHeight: 0.68, width: 1.18, heightMul: 1.24
   });
 
-  // 340: Spectator — smaller hovering ochre-green beholder-kin with 4 radiating eyestalks & central peering eye!
+  // 340: Spectator — sculpted hovering ochre-green beholder-kin with anchored socket & proud central slit eye + 4 curved eyestalks
   M["Spectator"] = (K) => {
     const rig = K.createRig("Spectator");
-    const hide = K.mat(0x6c844a, { rough: 0.55 });
-    const sclera = K.mat(0xf5efe0, { rough: 0.2 });
-    const iris = K.mat(0x44ccff, { emissive: 0x2299ee, emissiveIntensity: 0.9 });
-    rig.floating = true; rig.flyHeight = 0.72;
-    K.add(rig.body, K.G.sphere(0.68, 14, 10), hide, [0, 0.78, 0]);
-    const head = K.grp('head'); head.position.set(0, 0.82, 0.56);
-    K.add(head, K.G.sphere(0.28, 10, 8), sclera, [0, 0, 0]);
-    K.add(head, K.G.sphere(0.16, 8, 6), iris, [0, 0, 0.16]);
+    const hide = K.mat(0x648042, { rough: 0.50, tex: 'hide' });
+    const plate = K.mat(0x445a2c, { rough: 0.42, tex: 'chitin' });
+    const sclera = K.mat(0xf5efe0, { rough: 0.12, tex: 'none' });
+    const iris = K.mat(0x44ccff, { emissive: 0x2299ee, emissiveIntensity: 1.0, rough: 0.12, tex: 'none' });
+    rig.floating = true; rig.flyHeight = 0.74;
+    K.add(rig.body, K.sculptedSphere(0.70, 12, 9, 'craggy', 0.06), hide, [0, 0.80, 0]);
+    // Anchored fleshy socket rim on rig.body so rotating eyeball never clips!
+    K.add(rig.body, K.G.torus(0.30, 0.075, 6, 14), plate, [0, 0.84, 0.62]);
+    const head = K.grp('head'); head.position.set(0, 0.84, 0.66);
+    K.addDetailedEye(head, 0.27, iris, [0, 0, 0], { scleraMat: sclera, noSocket: true, slit: true });
     rig.body.add(head); rig.head = head;
     const jaw = K.grp('jaw'); jaw.position.set(0, 0.42, 0.45);
-    K.add(jaw, K.G.box(0.55, 0.12, 0.30), hide, [0, -0.04, 0.12]);
+    K.add(jaw, K.G.torus(0.28, 0.07, 6, 12, Math.PI), plate, [0, -0.04, 0.10], [Math.PI / 2, 0, Math.PI]);
     rig.body.add(jaw); rig.jaw = jaw;
     const cols = [0xff44cc, 0x55ddff, 0xffaa22, 0x9955ff];
     for (let i = 0; i < 4; i++) {
       const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      const es = K.makeChain(4, 0.065, 0.035, 0.20, hide, {
-        dir: [Math.cos(ang) * 0.7, 0.65, Math.sin(ang) * 0.6],
-        tip: 'eye', tipMat: K.mat(cols[i], { emissive: cols[i], emissiveIntensity: 1.0 }), eyeWhiteMat: sclera, name: 'specEye_' + i
-      });
-      es.position.set(Math.cos(ang) * 0.45, 1.24, Math.sin(ang) * 0.38);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const es = K.grp('specEye_' + i);
+      es.position.set(ca * 0.44, 1.24, sa * 0.36);
+      const pts = [[0, -0.04, 0], [ca * 0.25, 0.36, sa * 0.22], [ca * 0.55, 0.56, sa * 0.48 + 0.08]];
+      K.add(es, K.taperTube(pts, 0.068, 0.036, 6, 7, { rings: 3, ringAmp: 0.08 }), hide);
+      K.addDetailedEye(es, 0.088, K.mat(cols[i], { emissive: cols[i], emissiveIntensity: 1.0, tex: 'none' }), pts[2], { scleraMat: sclera, socketMat: plate, slit: true, lean: true });
       rig.body.add(es); rig.eyestalks.push(es);
     }
     return K.finalize(rig, "Medium");
@@ -410,28 +475,36 @@
     rightWeapon: "rapier", leftWeapon: "bow", floating: true, flyHeight: 0.65, width: 0.84, heightMul: 0.86
   });
 
-  // 351: Stirge — tiny bloodsucking bat-mosquito horror with needle proboscis, 4 pincer-legs & leathery bat wings!
+  // 351: Stirge — jewel-sharp bloodsucking bat-mosquito horror with engorged segmented crimson thorax, banded needle proboscis, curved pincer-legs & veined bat wings!
   M["Stirge"] = (K) => {
     const rig = K.createRig("Stirge");
-    const hide = K.mat(0x7c3430, { rough: 0.65 });
-    const mem = K.mat(0x522024, { rough: 0.72, doubleSided: true });
-    const needle = K.mat(0x1e1416, { rough: 0.3 });
-    const eyeM = K.mat(0xffcc22, { emissive: 0xff8800, emissiveIntensity: 0.9 });
-    rig.floating = true; rig.flyHeight = 0.72;
-    K.add(rig.body, K.G.sphere(0.32, 10, 8), hide, [0, 0.65, 0], null, [0.85, 0.85, 1.35]);
-    const head = K.grp('head'); head.position.set(0, 0.72, 0.42);
-    K.add(head, K.G.cone(0.045, 0.56, 6), needle, [0, -0.02, 0.32], [Math.PI / 2 + 0.15, 0, 0]);
-    K.add(head, K.G.sphere(0.055, 6, 5), eyeM, [-0.12, 0.08, 0.08]);
-    K.add(head, K.G.sphere(0.055, 6, 5), eyeM, [0.12, 0.08, 0.08]);
+    const hide = K.mat(0x882c28, { rough: 0.44, tex: 'chitin' });
+    const belly = K.mat(0xb83834, { rough: 0.30, tex: 'skinSmooth' });
+    const mem = K.mat(0x521e22, { rough: 0.62, tex: 'membrane', doubleSided: true });
+    const needle = K.mat(0x1e1416, { rough: 0.24, metal: 0.35, tex: 'bone' });
+    const eyeM = K.mat(0xffcc22, { emissive: 0xff8800, emissiveIntensity: 1.05, tex: 'none' });
+    rig.floating = true; rig.flyHeight = 0.45;
+    // Tapered segmented mosquito-bat body + engorged blood sac abdomen
+    const bodyGeo = K.lathe([[0.02, -0.58], [0.22, -0.34], [0.34, -0.04], [0.26, 0.28], [0.16, 0.46], [0.01, 0.52]], 10);
+    K.add(rig.body, bodyGeo, hide, [0, 0.66, 0], [Math.PI / 2 - 0.18, 0, 0]);
+    K.add(rig.body, K.G.sphere(0.24, 9, 7), belly, [0, 0.58, -0.26], null, [0.95, 0.90, 1.25]);
+    const head = K.grp('head'); head.position.set(0, 0.74, 0.48);
+    K.add(head, K.G.sphere(0.18, 8, 6), hide, [0, 0, 0], null, [1.0, 0.92, 1.12]);
+    // Long sharp blood-siphon needle proboscis
+    K.add(head, K.taperTube([[0, -0.02, 0.12], [0, -0.06, 0.52], [0, -0.14, 0.88]], 0.042, 0.008, 6, 7), needle);
+    K.addDetailedEye(head, 0.072, eyeM, [-0.12, 0.06, 0.10], { noSocket: true, lean: true });
+    K.addDetailedEye(head, 0.072, eyeM, [0.12, 0.06, 0.10], { noSocket: true, lean: true });
     rig.body.add(head); rig.head = head;
-    const wL = K.makeWing('bat', 1.35, 0.68, hide, mem, -1);
-    const wR = K.makeWing('bat', 1.35, 0.68, hide, mem, 1);
-    wL.position.set(-0.22, 0.72, 0); wR.position.set(0.22, 0.72, 0);
+    const wL = K.makeWing('bat', 1.65, 0.82, hide, mem, -1, [0.12, 0.22, 0]);
+    const wR = K.makeWing('bat', 1.65, 0.82, hide, mem, 1, [0.12, -0.22, 0]);
+    wL.position.set(-0.22, 0.74, 0.04); wR.position.set(0.22, 0.74, 0.04);
     rig.body.add(wL, wR); rig.leftWing = wL; rig.rightWing = wR;
+    // 4 curved clutching barbed insect legs
     for (let i = 0; i < 4; i++) {
       const sx = i % 2 === 0 ? -1 : 1;
-      const lg = K.makeLimb(0.36, 0.03, 0.02, needle, { end: 'claw', name: 'stLeg_' + i });
-      lg.position.set(sx * 0.16, 0.45, 0.12 - Math.floor(i / 2) * 0.24);
+      const zOff = 0.18 - Math.floor(i / 2) * 0.28;
+      const lg = K.makeCurvedTentacle([[0, 0, 0], [sx * 0.22, -0.14, 0.08], [sx * 0.10, -0.44, 0.22]], 0.032, 0.012, needle, { tip: 'claw', tipMat: needle, name: 'stLeg_' + i });
+      lg.position.set(sx * 0.16, 0.52, zOff);
       rig.body.add(lg); rig.extraLegs.push(lg);
     }
     return K.finalize(rig, "Tiny");
@@ -458,11 +531,29 @@
     return K.finalize(rig, "Medium");
   };
 
-  // 353: Stone Giant — lean chiseled granite-gray ascetic giant with gaunt angular face & sculpted stone greatclub
+  // 353: Stone Giant — REBUILT chiseled granite-skinned mountain ascetic giant with rugged stone texture, weathered leather cross-harness & kilt, carved stone shoulder-plates & runic stone greatclub!
   M["Stone Giant"] = (K) => K.buildHumanoid({
-    name: "Stone Giant", size: "Huge", skinColor: 0x868a8e, skinRough: 0.9, armorColor: 0x6c7074,
-    clothColor: 0x52565a, accentColor: 0xaab0b6, eyeColor: 0xd0d8e0, bareArms: true,
-    rightWeapon: "greatclub", weaponColor: 0x767a7e, width: 1.06, heightMul: 1.28
+    name: "Stone Giant", size: "Huge", skinColor: 0x7e8388, skinRough: 0.94, skinTex: "stone",
+    armorColor: 0x5c4632, armorMetal: 0.08, armorRough: 0.88, armorTex: "hide",
+    clothColor: 0x443426, accentColor: 0xb6a27c, eyeColor: 0xd8c690, predatorEyes: true,
+    bareArms: true, rightWeapon: "greatclub", weaponColor: 0x6e737a, weaponScale: 1.22,
+    width: 1.18, heightMul: 1.32,
+    extraFn: (rig, torso, ctx) => {
+      const granite = K.mat(0x6c7178, { rough: 0.94, tex: 'stone', flat: true });
+      const leather = K.mat(0x4c3624, { rough: 0.86, tex: 'hide' });
+      const buckle = K.mat(0xc2a872, { rough: 0.36, metal: 0.65, tex: 'metal' });
+      // Weathered diagonal leather cross-harness strap + heavy mineral chest clasp
+      K.add(torso, K.G.box(0.14, 0.96, 0.56), leather, [0, 0.48, 0.02], [0, 0, -0.58]);
+      K.add(torso, K.G.box(0.12, 0.94, 0.54), leather, [0, 0.48, 0.02], [0, 0, 0.58]);
+      K.add(torso, K.G.oct(0.12, 0), buckle, [0, 0.48, 0.30], [0, 0, Math.PI / 4], [1.1, 1.1, 0.45]);
+      // Rugged carved granite shoulder-pauldron slab on left shoulder + stony brow/cheekbone planes
+      K.add(torso, K.G.craggyRock(0.28), granite, [-0.52, 0.84, 0.02], [0.15, 0.3, 0.25], [1.15, 0.68, 0.95]);
+      K.add(rig.head, K.G.craggyRock(0.14), granite, [0, 0.22, 0.20], null, [1.85, 0.42, 0.72]);
+      // Heavy hide belt tassets flanking the hips
+      for (const sx of [-1, 1]) {
+        K.add(torso, K.G.box(0.26, 0.46, 0.14), leather, [sx * 0.28, -0.14, 0.12], [0.08, sx * 0.35, -sx * 0.12]);
+      }
+    }
   });
 
   // 354: Stone Golem — carved ancient temple guardian statue of weathered marble & granite with broad rune-etched chest!

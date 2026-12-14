@@ -129,30 +129,31 @@
     }
   });
 
-  // 075: Cloaker — manta-ray-like dark cloak aberration with ivory bone clasps, glowing red eyes & whip tail
+  // 075: Cloaker — sculpted manta-cloak aberration with scalloped bat wings, ivory bone shoulder clasps & whip-stinger tail
   M["Cloaker"] = (K) => {
     const rig = K.createRig("Cloaker");
-    const cloak = K.mat(0x22202c, { rough: 0.78, doubleSided: true });
-    const under = K.mat(0x523442, { rough: 0.7 });
-    const ivory = K.mat(0xe6dcc4, { rough: 0.35 });
-    const eyeM = K.mat(0xff2828, { emissive: 0xff1111, emissiveIntensity: 1.0 });
-    rig.floating = true; rig.flyHeight = 0.65;
-    K.add(rig.body, K.G.cone(0.85, 1.35, 6), cloak, [0, 0.85, 0], [0.22, 0, 0], [1.45, 1.0, 0.45]);
-    const wL = K.makeWing('bat', 1.75, 1.1, cloak, under, -1);
-    const wR = K.makeWing('bat', 1.75, 1.1, cloak, under, 1);
-    wL.position.set(-0.35, 1.05, 0); wR.position.set(0.35, 1.05, 0);
+    const cloak = K.mat(0x201e2a, { rough: 0.70, doubleSided: true });
+    const under = K.mat(0x583242, { rough: 0.62, doubleSided: true });
+    const ivory = K.mat(0xeee4ce, { rough: 0.28 });
+    const eyeM = K.mat(0xff2828, { emissive: 0xff1111, emissiveIntensity: 1.1 });
+    rig.floating = true; rig.flyHeight = 0.68;
+    const bodyLathe = K.lathe([[0.02, 0], [0.45, 0.32], [0.68, 0.85], [0.42, 1.32], [0.02, 1.48]], 16, { squashZ: 0.42 });
+    K.add(rig.body, bodyLathe, cloak, [0, 0.28, 0]);
+    const wL = K.makeWing('bat', 1.85, 1.15, cloak, under, -1);
+    const wR = K.makeWing('bat', 1.85, 1.15, cloak, under, 1);
+    wL.position.set(-0.34, 1.08, 0); wR.position.set(0.34, 1.08, 0);
     rig.body.add(wL, wR); rig.leftWing = wL; rig.rightWing = wR;
-    const head = K.grp('head'); head.position.set(0, 1.15, 0.35);
-    K.add(head, K.G.sphere(0.08, 7, 5), eyeM, [-0.20, 0.12, 0.08]);
-    K.add(head, K.G.sphere(0.08, 7, 5), eyeM, [0.20, 0.12, 0.08]);
-    // Signature twin ivory clasp-claws at shoulders
-    K.add(head, K.G.cone(0.08, 0.32, 5), ivory, [-0.42, 0.24, 0.06], [0.5, 0, 0.35]);
-    K.add(head, K.G.cone(0.08, 0.32, 5), ivory, [0.42, 0.24, 0.06], [0.5, 0, -0.35]);
+    const head = K.grp('head'); head.position.set(0, 1.16, 0.34);
+    K.addDetailedEye(head, 0.085, eyeM, [-0.20, 0.12, 0.08], { slit: true });
+    K.addDetailedEye(head, 0.085, eyeM, [0.20, 0.12, 0.08], { slit: true });
+    // Sculpted curved ivory bone shoulder clasps!
+    K.addCurvedHorn(head, 'bull', 0.42, 0.055, ivory, [-0.36, 0.24, 0.04], -1);
+    K.addCurvedHorn(head, 'bull', 0.42, 0.055, ivory, [0.36, 0.24, 0.04], 1);
     const jaw = K.grp('jaw'); jaw.position.set(0, -0.18, 0.06);
-    K.add(jaw, K.G.box(0.45, 0.12, 0.22), under, [0, -0.04, 0.08]);
+    K.add(jaw, K.G.torus(0.24, 0.06, 7, 14, Math.PI), under, [0, -0.04, 0.08], [Math.PI / 2, 0, Math.PI]);
     head.add(jaw); rig.body.add(head); rig.head = head; rig.jaw = jaw;
-    const tail = K.makeChain(6, 0.12, 0.025, 0.34, cloak, { dir: [0, -0.15, -1], tip: 'stinger', tipMat: ivory, name: 'tail' });
-    tail.position.set(0, 0.45, -0.25); rig.body.add(tail); rig.tail = tail;
+    const tail = K.makeChain(6, 0.12, 0.025, 0.36, cloak, { dir: [0, -0.14, -1], tip: 'stinger', tipMat: ivory, name: 'tail' });
+    tail.position.set(0, 0.48, -0.22); rig.body.add(tail); rig.tail = tail;
     return K.finalize(rig, "Large");
   };
 
@@ -417,34 +418,33 @@
     leftWeapon: "shield", leftWeaponColor: 0x221e28, width: 1.12, heightMul: 1.06
   });
 
-  // 102: Death Tyrant — ICONIC skeletal beholder skull orb with blazing red star-eye & 10 detached floating eye-orbs!
+  // 102: Death Tyrant — ICONIC sculpted beholder skull orb with blazing negative-energy star inside anchored hollow socket & 10 orbiting spectral eye-stars
   M["Death Tyrant"] = (K) => {
     const rig = K.createRig("Death Tyrant");
-    const bone = K.mat(0xd2c6ae, { rough: 0.62 });
-    const dark = K.mat(0x140c14, { rough: 0.8 });
-    const negRed = K.mat(0xff2233, { emissive: 0xff1122, emissiveIntensity: 1.3 });
-    rig.floating = true; rig.flyHeight = 0.82;
-    // Giant cracked beholder skull
-    K.add(rig.body, K.G.sphere(0.86, 14, 10), bone, [0, 0.96, 0]);
-    const head = K.grp('head'); head.position.set(0, 1.04, 0.70);
-    K.add(head, K.G.sphere(0.36, 12, 8), dark, [0, 0, 0]);
-    // Blazing star of negative energy inside hollow socket
-    K.add(head, K.G.oct(0.20, 0), negRed, [0, 0, 0.22]);
+    const bone = K.mat(0xd8ccb4, { rough: 0.54, tex: 'bone' });
+    const dark = K.mat(0x100814, { rough: 0.85, tex: 'none' });
+    const negRed = K.mat(0xff2233, { emissive: 0xff1122, emissiveIntensity: 1.4, tex: 'none' });
+    rig.floating = true; rig.flyHeight = 0.84;
+    K.add(rig.body, K.sculptedSphere(0.88, 12, 9, 'craggy', 0.07), bone, [0, 0.96, 0]);
+    // Anchored bony orbital socket rim & dark cavity on rig.body (never clips during head sway!)
+    K.add(rig.body, K.G.sphere(0.38, 10, 7), dark, [0, 1.04, 0.72]);
+    K.add(rig.body, K.G.torus(0.39, 0.08, 6, 14), bone, [0, 1.04, 0.80]);
+    // Rotating blazing negative-energy star seated proud inside socket
+    const head = K.grp('head'); head.position.set(0, 1.04, 0.94);
+    K.add(head, K.G.oct(0.22, 0), negRed, [0, 0, 0]);
+    K.add(head, K.G.oct(0.20, 0), negRed, [0, 0, 0], [Math.PI / 4, Math.PI / 4, 0]);
     rig.body.add(head); rig.head = head;
     const jaw = K.grp('jaw'); jaw.position.set(0, 0.48, 0.56);
-    K.add(jaw, K.G.box(0.82, 0.16, 0.42), bone, [0, -0.06, 0.15]);
-    for (let i = -3; i <= 3; i++) {
-      K.add(rig.body, K.G.cone(0.055, 0.22, 4), bone, [i * 0.12, 0.56, 0.82], [Math.PI, 0, 0]);
-      K.add(jaw, K.G.cone(0.05, 0.18, 4), bone, [i * 0.11, 0.08, 0.26]);
-    }
+    K.add(jaw, K.G.torus(0.36, 0.09, 6, 12, Math.PI), bone, [0, -0.06, 0.14], [Math.PI / 2, 0, Math.PI]);
+    K.addToothRow(rig.body, { upper: true, mode: 'arch', count: 7, width: 0.70, zFront: 0.86, zCurve: 0.12, gumY: 0.62, len: 0.21, radius: 0.048, toothMat: bone });
+    K.addToothRow(jaw, { upper: false, mode: 'arch', count: 6, interlock: true, width: 0.66, zFront: 0.28, zCurve: 0.10, gumY: 0.02, len: 0.18, radius: 0.044, toothMat: bone });
     rig.body.add(jaw); rig.jaw = jaw;
-    // 10 detached floating spectral red pinpoint eye-orbs orbiting in crown
     for (let i = 0; i < 10; i++) {
       const ang = (i / 10) * Math.PI * 2;
       const es = K.grp('dtEye_' + i);
-      es.position.set(Math.cos(ang) * 1.15, 1.55 + (i % 3) * 0.22, Math.sin(ang) * 0.95);
-      K.add(es, K.G.oct(0.12, 0), negRed, [0, 0, 0]);
-      K.add(es, K.G.torus(0.16, 0.02, 5, 12), bone, [0, 0, 0]);
+      es.position.set(Math.cos(ang) * 1.18, 1.56 + (i % 3) * 0.22, Math.sin(ang) * 0.96);
+      K.add(es, K.G.oct(0.13, 0), negRed, [0, 0, 0]);
+      K.add(es, K.G.torus(0.18, 0.022, 5, 10), bone, [0, 0, 0], [0.4, ang, 0]);
       rig.body.add(es); rig.eyestalks.push(es);
     }
     return K.finalize(rig, "Large");
@@ -559,12 +559,25 @@
     return K.finalize(rig, "Large");
   };
 
-  // 112: Drider — ICONIC drow upper torso fused onto a massive eight-legged Underdark spider body with longbow & blade
+  // 112: Drider — MENACE PASS: sinister angular drow predator torso with sunken crimson slit eyes, swept silver locks, fangs & chitinous dark-spider lower body!
   M["Drider"] = (K) => K.buildHumanoid({
-    name: "Drider", size: "Large", lowerBody: "spider", spiderColor: 0x1c1626,
-    skinColor: 0x48445c, armorColor: 0x2c243c, armorMetal: 0.6, clothColor: 0x521c44, accentColor: 0xc2b8d8,
-    eyeColor: 0xff2844, hairColor: 0xe6e4f0, ears: "pointed", pauldrons: true,
-    rightWeapon: "longsword", leftWeapon: "bow", width: 1.05, heightMul: 1.06
+    name: "Drider", size: "Large", lowerBody: "spider", spiderColor: 0x181222,
+    skinColor: 0x3c3850, armorColor: 0x241c34, armorMetal: 0.65, clothColor: 0x521636, accentColor: 0xc2b8d8,
+    eyeColor: 0xff1e38, predatorEyes: true, slitEyes: true, hairColor: 0xdce0ee, sharpHair: true,
+    ears: "pointed", pauldrons: true, spikedPauldrons: true,
+    rightWeapon: "longsword", leftWeapon: "bow", width: 1.06, heightMul: 1.08,
+    extraFn: (rig, torso, ctx) => {
+      const chit = K.mat(0x16101e, { rough: 0.28, metal: 0.35, tex: 'chitin' });
+      const crim = K.mat(0xb8182e, { emissive: 0x770818, emissiveIntensity: 0.55, tex: 'none' });
+      const fangM = K.mat(0xeae2d2, { rough: 0.25, tex: 'bone' });
+      // Sharp dark-chitin spider brow crest & crisp drow-arachnid fangs on angular jaw
+      K.addBrowRidge(rig.head, { scale: 1.0, mat: chit, xInner: 0.03, xMid: 0.13, xOut: 0.23, yInner: 0.17, yPeak: 0.23, yBack: 0.19, zFront: 0.27, zMid: 0.23, zBack: 0.06, rStart: 0.032, rEnd: 0.015 });
+      for (const sx of [-1, 1]) {
+        K.add(rig.head, K.G.cone(0.022, 0.095, 4), fangM, [sx * 0.056, -0.055, 0.24], [Math.PI + 0.15, 0, 0]);
+      }
+      // Sinister crimson hourglass marking on spider abdomen
+      K.add(rig.body, K.G.oct(0.16, 0), crim, [0, 1.48, -1.05], [0.4, 0, 0], [0.85, 0.22, 1.35]);
+    }
   });
 
   // 113: Druid — woodland spellcaster in antlered leaf-hooded robes with gnarled oak staff
